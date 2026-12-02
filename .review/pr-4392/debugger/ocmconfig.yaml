@@ -1,0 +1,27 @@
+type: generic.config.ocm.software/v1
+configurations:
+- type: http.config.ocm.software
+  hosts:
+    "127.0.0.1:5055":
+      plainHTTP: true
+    "127.0.0.1:5056":
+      plainHTTP: true
+    "127.0.0.1:5057":
+      plainHTTP: true
+- type: credentials.config.ocm.software
+  consumers:
+  - identities:
+    - type: OCIRegistry/v1
+      hostname: 127.0.0.1
+      port: "5055"
+    - type: OCIRegistry/v1
+      hostname: 127.0.0.1
+      port: "5056"
+    - type: OCIRegistry/v1
+      hostname: 127.0.0.1
+      port: "5057"
+    credentials:
+    - type: Credentials/v1
+      properties:
+        username: ocmuser
+        password: ocmpass

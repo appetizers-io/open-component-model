@@ -1,0 +1,11 @@
+M1-fetchErrJoin: unit caught: --- FAIL: TestGetIDsForComponentsFromRepository_AllDescriptorFetchesFail (0.00s) FAIL FAIL	ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version	0.235s  | real flow caught | restored=yes
+M2-noEarlyStop: unit caught: --- FAIL: TestComponentLister_StopsScanAfterTheBlock (0.00s) FAIL FAIL	ocm.software/open-component-model/bindings/go/oci/docker	0.233s  | real flow caught | restored=yes
+M3-ignoreSubPath: unit caught: --- FAIL: TestDistributionCatalog_SubPathStripping (0.00s) --- FAIL: TestComponentLister_ListComponents (0.00s) --- FAIL: TestComponentLister_StartCursorBeginsAtThePrefix (0.00s)  | real flow caught | restored=yes
+M4-noFailClosed: unit caught: --- FAIL: TestCollectComponentIDs_RepositorySourceFailsNamingUnreadable (0.00s) --- FAIL: TestCollectComponentIDs_RepositorySourceFailsOnComponentWithoutVersions (0.00s) --- FAIL: TestCollectComponentIDs_RepositorySourceWithConstraintFailsOnComponentWithoutVersions (0.00s)  | real flow caught | restored=yes
+M5-noRequireVersions: unit caught: --- FAIL: TestListingRepository_ComponentWithoutVersions (0.00s) FAIL FAIL	ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version	0.213s  | real flow caught | restored=yes
+M6-no404Mapping: unit caught: --- FAIL: TestDistributionCatalog_NotFoundMapsToUnsupported (0.00s) FAIL FAIL	ocm.software/open-component-model/bindings/go/oci/docker	0.222s  | real flow caught | restored=yes
+M7-noNonContig: unit caught: --- FAIL: TestComponentLister_UnsortedCatalogFallsBackToFullScan (0.00s) --- FAIL: TestComponentLister_NonContiguousBlockFullScan (0.00s) FAIL  | real flow caught | restored=yes
+M8-noScanLimit: unit caught: FAIL	ocm.software/open-component-model/bindings/go/oci/docker	600.212s FAIL  | real flow caught | restored=yes
+M9-noHint: unit caught: --- FAIL: TestComponentHint (0.00s) FAIL FAIL	ocm.software/open-component-model/bindings/go/oci/compref	0.252s  | real flow caught | restored=yes
+
+[exited with code 0]

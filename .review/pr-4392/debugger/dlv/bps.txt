@@ -1,0 +1,115 @@
+config source-list-line-count 0
+config max-string-len 300
+break G_repoRef get/component-version/cmd.go:251
+on G_repoRef print reference
+break G_compRef get/component-version/cmd.go:255
+on G_compRef print ref.Component
+on G_compRef print ref.Version
+break G_repoLevel get/component-version/cmd.go:634
+on G_repoLevel print level
+on G_repoLevel print err
+break G_names get/component-version/cmd.go:654
+on G_names print componentNames
+on G_names print listOutput
+break G_versions get/component-version/cmd.go:683
+on G_versions print len(componentNames)
+break G_full get/component-version/cmd.go:693
+on G_full print len(componentNames)
+break G_compLevel get/component-version/cmd.go:287
+on G_compLevel print level
+on G_compLevel print err
+break G_compVersions get/component-version/cmd.go:299
+break G_fullNoMatch get/component-version/cmd.go:784
+on G_fullNoMatch print name
+on G_fullNoMatch print versions
+break G_fetchFail get/component-version/cmd.go:842
+on G_fetchFail print tgt.name
+on G_fetchFail print tgt.version
+break G_emptyID get/component-version/cmd.go:851
+on G_emptyID print tgt.name
+break G_noReadable get/component-version/cmd.go:876
+on G_noReadable print cv.name
+on G_noReadable print len(fetchErrs[cv.name])
+break G_fullAgg get/component-version/cmd.go:882
+on G_fullAgg print len(failures)
+on G_fullAgg print len(listed)
+break G_fullWarn get/component-version/cmd.go:894
+on G_fullWarn print len(skipped)
+break L_effSel get/component-version/listing.go:126
+on L_effSel print sel
+break L_effFull get/component-version/listing.go:131
+on L_effFull print sel
+break L_effVersions get/component-version/listing.go:133
+on L_effVersions print sel
+break L_effNames get/component-version/listing.go:135
+on L_effNames print sel
+break L_cvSkipResolve get/component-version/listing.go:318
+on L_cvSkipResolve print name
+break L_cvSkipList get/component-version/listing.go:329
+on L_cvSkipList print name
+on L_cvSkipList print err
+break L_cvAgg get/component-version/listing.go:356
+on L_cvAgg print len(failures)
+on L_cvAgg print len(componentNames)
+break L_cvWarn get/component-version/listing.go:362
+on L_cvWarn print skipped
+break L_aggSame get/component-version/listing.go:394
+on L_aggSame print len(underlying)
+break L_aggJoin get/component-version/listing.go:397
+on L_aggJoin print len(failures)
+break CL_listErr componentlister/componentlister.go:38
+on CL_listErr print err
+break CL_none componentlister/componentlister.go:41
+break CL_hint componentlister/componentlister.go:60
+on CL_hint print hint
+break CL_noIdentity componentlister/componentlister.go:79
+on CL_noIdentity print identity
+break CL_credsNotFound componentlister/componentlister.go:85
+break CL_credsOK componentlister/componentlister.go:89
+on CL_credsOK print creds != nil
+break P_ctf builtin/oci/component_lister.go:91
+break P_oci builtin/oci/component_lister.go:93
+break P_subPathFromURL builtin/oci/component_lister.go:128
+on P_subPathFromURL print parsed.Path
+break P_schemeWarn builtin/oci/component_lister.go:135
+on P_schemeWarn print parsed.Scheme
+break P_newLister builtin/oci/component_lister.go:155
+on P_newLister print host
+on P_newLister print subPath
+on P_newLister print plainHTTP
+on P_newLister print ociCredentials != nil
+break D_nonContig oci/docker/lister.go:139
+break D_inBlock oci/docker/lister.go:142
+on D_inBlock print repository
+break D_afterBlock oci/docker/lister.go:149
+on D_afterBlock print repository
+break D_page oci/docker/lister.go:154
+on D_page print pages
+on D_page print len(names)
+on D_page print cursor
+break D_blockComplete oci/docker/lister.go:160
+on D_blockComplete print pages
+break D_scanLimit oci/docker/lister.go:166
+break DC_callbackErr oci/docker/distribution.go:94
+break DC_unsupported oci/docker/distribution.go:100
+break DC_rejectedCursor oci/docker/distribution.go:103
+on DC_rejectedCursor print cursor
+on DC_rejectedCursor print err
+break DC_failed oci/docker/distribution.go:105
+on DC_failed print err
+break T_repoSource transfer/component-version/cmd.go:505
+on T_repoSource print source
+break T_unreadResolve transfer/component-version/cmd.go:602
+on T_unreadResolve print component
+break T_unreadList transfer/component-version/cmd.go:620
+on T_unreadList print component
+break T_append transfer/component-version/cmd.go:624
+on T_append print component
+on T_append print v
+break T_failClosed transfer/component-version/cmd.go:633
+on T_failClosed print len(unreadable)
+on T_failClosed print len(components)
+break T_noVersions transfer/component-version/cmd.go:648
+on T_noVersions print msg
+break R_requireVersions repository/ocm/repository.go:123
+on R_requireVersions print component

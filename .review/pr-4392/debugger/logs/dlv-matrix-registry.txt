@@ -1,0 +1,779 @@
+== S2: ocm get cv 127.0.0.1:5055 --detail versions
+   Process 45445 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055"
+     1x L_effSel
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {
+          detailSet: true,
+          detail: "versions",
+          latestSet: false,
+          constraintSet: false,
+          recursive: 0,
+     1x G_repoLevel
+          level: "versions"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     6x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+          repository: "component-descriptors/ocm.software/demo/b"
+          repository: "component-descriptors/ocm.software/demo/badver"
+          repository: "component-descriptors/ocm.software/demo/c"
+          repository: "component-descriptors/ocm.software/demo/junk"
+          repository: "component-descriptors/ocm.software/demo/v9only"
+     1x D_afterBlock
+          repository: "zzz/after-001"
+     1x D_page
+          pages: 1
+          len(names): 6
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x G_versions
+          len(componentNames): 6
+     2x R_requireVersions
+          component: "ocm.software/demo/badver"
+          component: "ocm.software/demo/junk"
+     2x L_cvSkipList
+          name: "ocm.software/demo/badver"
+          err: error(*errors.errorString) *{
+          s: "no readable component versions",}
+          name: "ocm.software/demo/junk"
+     1x L_cvWarn
+          skipped: []string len: 2, cap: 2, [
+== S3: ocm get cv 127.0.0.1:5055 --latest -o json
+   Process 45494 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055"
+     1x L_effVersions
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: true, constraintSet: false, recursive: 0, output: "json", outputSet: true}
+     1x G_repoLevel
+          level: "versions"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     6x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+          repository: "component-descriptors/ocm.software/demo/b"
+          repository: "component-descriptors/ocm.software/demo/badver"
+          repository: "component-descriptors/ocm.software/demo/c"
+          repository: "component-descriptors/ocm.software/demo/junk"
+          repository: "component-descriptors/ocm.software/demo/v9only"
+     1x D_afterBlock
+          repository: "zzz/after-001"
+     1x D_page
+          pages: 1
+          len(names): 6
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x G_versions
+          len(componentNames): 6
+     2x R_requireVersions
+          component: "ocm.software/demo/badver"
+          component: "ocm.software/demo/junk"
+     2x L_cvSkipList
+          name: "ocm.software/demo/badver"
+          err: error(*errors.errorString) *{
+          s: "no readable component versions",}
+          name: "ocm.software/demo/junk"
+     1x L_cvWarn
+          skipped: []string len: 2, cap: 2, [
+== S4: ocm get cv 127.0.0.1:5055 --detail full
+   Process 45541 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055"
+     1x L_effSel
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: true, detail: "full", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "full"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     6x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+          repository: "component-descriptors/ocm.software/demo/b"
+          repository: "component-descriptors/ocm.software/demo/badver"
+          repository: "component-descriptors/ocm.software/demo/c"
+          repository: "component-descriptors/ocm.software/demo/junk"
+          repository: "component-descriptors/ocm.software/demo/v9only"
+     1x D_afterBlock
+          repository: "zzz/after-001"
+     1x D_page
+          pages: 1
+          len(names): 6
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x G_full
+          len(componentNames): 6
+     2x R_requireVersions
+          component: "ocm.software/demo/badver"
+          component: "ocm.software/demo/junk"
+     4x G_fullNoMatch
+          name: "ocm.software/demo/c"
+          versions: []string len: 1, cap: 1, ["0.1.0"]
+          name: "ocm.software/demo/b"
+          versions: []string len: 1, cap: 1, ["2.0.0"]
+          name: "ocm.software/demo/a"
+          versions: []string len: 2, cap: 2, ["1.1.0","1.0.0"]
+     1x G_fullWarn
+          len(skipped): 2
+== S5: ocm get cv 127.0.0.1:5055 --recursive=-1 -o json
+   Process 45588 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055"
+     1x L_effFull
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: -1, output: "json", outputSet: true}
+     1x G_repoLevel
+          level: "full"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     6x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+          repository: "component-descriptors/ocm.software/demo/b"
+          repository: "component-descriptors/ocm.software/demo/badver"
+          repository: "component-descriptors/ocm.software/demo/c"
+          repository: "component-descriptors/ocm.software/demo/junk"
+          repository: "component-descriptors/ocm.software/demo/v9only"
+     1x D_afterBlock
+          repository: "zzz/after-001"
+     1x D_page
+          pages: 1
+          len(names): 6
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x G_full
+          len(componentNames): 6
+     4x G_fullNoMatch
+          name: "ocm.software/demo/c"
+          versions: []string len: 1, cap: 1, ["0.1.0"]
+          name: "ocm.software/demo/b"
+          versions: []string len: 1, cap: 1, ["2.0.0"]
+          name: "ocm.software/demo/a"
+          versions: []string len: 2, cap: 2, ["1.1.0","1.0.0"]
+     2x R_requireVersions
+          component: "ocm.software/demo/badver"
+          component: "ocm.software/demo/junk"
+     1x G_fullWarn
+          len(skipped): 2
+== S6: ocm get cv 127.0.0.1:5055//ocm.software/demo/a --detail versions
+   Process 45643 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_compRef
+          ref.Component: "ocm.software/demo/a"
+          ref.Version: ""
+     1x G_compLevel
+          level: "versions"
+          err: error nil
+     1x G_compVersions
+== S6b: ocm get cv 127.0.0.1:5055//ocm.software/demo/a:1.0.0
+   Process 45693 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_compRef
+          ref.Component: "ocm.software/demo/a"
+          ref.Version: "1.0.0"
+     1x G_compLevel
+          level: "full"
+          err: error nil
+== S7: ocm get cv 127.0.0.1:5055/big
+   Process 45739 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055/big"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: "big"
+          plainHTTP: true
+          ociCredentials != nil: true
+   110x D_inBlock
+          repository: "big/component-descriptors/fill-000"
+          repository: "big/component-descriptors/fill-001"
+          repository: "big/component-descriptors/fill-002"
+          repository: "big/component-descriptors/fill-003"
+          repository: "big/component-descriptors/fill-004"
+          repository: "big/component-descriptors/fill-005"
+     2x D_page
+          pages: 1
+          len(names): 100
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+          pages: 2
+          len(names): 10
+     1x D_afterBlock
+          repository: "broken/component-descriptors/ocm.software/x"
+     1x D_blockComplete
+          pages: 2
+     1x DC_callbackErr
+     1x G_names
+          componentNames: []string len: 110, cap: 111, [
+          listOutput: "table"
+== S8: ocm get cv 127.0.0.1:5055/big --latest
+   Process 45849 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055/big"
+     1x L_effVersions
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: true, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "versions"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: "big"
+          plainHTTP: true
+          ociCredentials != nil: true
+   110x D_inBlock
+          repository: "big/component-descriptors/fill-000"
+          repository: "big/component-descriptors/fill-001"
+          repository: "big/component-descriptors/fill-002"
+          repository: "big/component-descriptors/fill-003"
+          repository: "big/component-descriptors/fill-004"
+          repository: "big/component-descriptors/fill-005"
+     2x D_page
+          pages: 1
+          len(names): 100
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+          pages: 2
+          len(names): 10
+     1x D_afterBlock
+          repository: "broken/component-descriptors/ocm.software/x"
+     1x D_blockComplete
+          pages: 2
+     1x DC_callbackErr
+     1x G_versions
+          len(componentNames): 110
+   110x R_requireVersions
+          component: "fill-002"
+          component: "fill-001"
+          component: "fill-003"
+          component: "fill-000"
+          component: "fill-005"
+          component: "fill-004"
+   110x L_cvSkipList
+          name: "fill-002"
+          err: error(*errors.errorString) *{
+          s: "no readable component versions",}
+          name: "fill-001"
+          name: "fill-003"
+          name: "fill-000"
+     1x L_cvAgg
+          len(failures): 110
+          len(componentNames): 110
+     1x L_aggSame
+          len(underlying): 110
+== S9: ocm get cv 127.0.0.1:5055/broken --detail full
+   Process 45974 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055/broken"
+     1x L_effSel
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: true, detail: "full", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "full"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: "broken"
+          plainHTTP: true
+          ociCredentials != nil: true
+     2x D_inBlock
+          repository: "broken/component-descriptors/ocm.software/x"
+          repository: "broken/component-descriptors/ocm.software/y"
+     1x D_afterBlock
+          repository: "clean/component-descriptors/ocm.software/demo/a"
+     1x D_page
+          pages: 1
+          len(names): 2
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x G_full
+          len(componentNames): 2
+     2x G_fullNoMatch
+          name: "ocm.software/y"
+          versions: []string len: 1, cap: 1, ["2.0.0"]
+          name: "ocm.software/x"
+          versions: []string len: 2, cap: 2, ["1.1.0","1.0.0"]
+     2x G_fetchFail
+          tgt.name: "ocm.software/x"
+          tgt.version: "1.0.0"
+          tgt.version: "1.1.0"
+     1x G_emptyID
+          tgt.name: "ocm.software/y"
+     2x G_noReadable
+          cv.name: "ocm.software/y"
+          len(fetchErrs[cv.name]): 1
+          cv.name: "ocm.software/x"
+          len(fetchErrs[cv.name]): 2
+     1x G_fullAgg
+          len(failures): 2
+          len(listed): 2
+     1x L_aggJoin
+          len(failures): 2
+== S10: ocm get cv 127.0.0.1:5055/nothing
+   Process 46034 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055/nothing"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: "nothing"
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x CL_none
+== S11: ocm get cv 127.0.0.1:5055 --constraint >9.0.0
+   Process 46122 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055"
+     1x L_effVersions
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: true, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "versions"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     6x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+          repository: "component-descriptors/ocm.software/demo/b"
+          repository: "component-descriptors/ocm.software/demo/badver"
+          repository: "component-descriptors/ocm.software/demo/c"
+          repository: "component-descriptors/ocm.software/demo/junk"
+          repository: "component-descriptors/ocm.software/demo/v9only"
+     1x D_afterBlock
+          repository: "zzz/after-001"
+     1x D_page
+          pages: 1
+          len(names): 6
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x G_versions
+          len(componentNames): 6
+     2x R_requireVersions
+          component: "ocm.software/demo/badver"
+          component: "ocm.software/demo/junk"
+     2x L_cvSkipList
+          name: "ocm.software/demo/badver"
+          err: error(*errors.errorString) *{
+          s: "no readable component versions",}
+          name: "ocm.software/demo/junk"
+     1x L_cvAgg
+          len(failures): 2
+          len(componentNames): 6
+     1x L_aggSame
+          len(underlying): 2
+== S11b: ocm get cv 127.0.0.1:5055/clean --constraint >9.0.0
+   Process 46356 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055/clean"
+     1x L_effVersions
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: true, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "versions"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: "clean"
+          plainHTTP: true
+          ociCredentials != nil: true
+     3x D_inBlock
+          repository: "clean/component-descriptors/ocm.software/demo/a"
+          repository: "clean/component-descriptors/ocm.software/demo/b"
+          repository: "clean/component-descriptors/ocm.software/demo/c"
+     1x D_afterBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+     1x D_page
+          pages: 1
+          len(names): 3
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x G_versions
+          len(componentNames): 3
+== S12: ocm get cv 127.0.0.1:5056
+   Process 46409 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5056"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5056"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x DC_rejectedCursor
+          cursor: "component-descriptors/"
+          err: error(*github.com/oras-project/oras-go/v3/registry/remote/errcode.ErrorResponse) *{
+          Method: "GET",
+          URL: *net/url.URL {
+          Scheme: "http",
+          Opaque: "",
+     1x CL_listErr
+          err: error(*fmt.wrapError) *{
+          msg: "the registry rejected the catalog cursor \"component-descriptors/...+180 more",
+          err: error(*github.com/oras-project/oras-go/v3/registry/remote/errcode.ErrorResponse) *{
+          Method: "GET",
+          URL: *(*"net/url.URL")(0x6510613b7560),
+          StatusCode: 400,
+== S13: ocm get cv http://127.0.0.1:5055
+   Process 46507 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "http://127.0.0.1:5055"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_schemeWarn
+          parsed.Scheme: "http"
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     6x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+          repository: "component-descriptors/ocm.software/demo/b"
+          repository: "component-descriptors/ocm.software/demo/badver"
+          repository: "component-descriptors/ocm.software/demo/c"
+          repository: "component-descriptors/ocm.software/demo/junk"
+          repository: "component-descriptors/ocm.software/demo/v9only"
+     1x D_afterBlock
+          repository: "zzz/after-001"
+     1x D_page
+          pages: 1
+          len(names): 6
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x G_names
+          componentNames: []string len: 6, cap: 6, [
+          listOutput: "table"
+== S14: ocm get cv 127.0.0.1:5055
+   Process 46573 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x DC_failed
+          err: error(*github.com/oras-project/oras-go/v3/registry/remote/errcode.ErrorResponse) *{
+          Method: "GET",
+          URL: *net/url.URL {
+          Scheme: "http",
+          Opaque: "",
+          User: *net/url.Userinfo nil,
+     1x CL_listErr
+          err: error(*fmt.wrapError) *{
+          msg: "failed to list repositories: GET \"http://127.0.0.1:5055/v2/_cata...+156 more",
+          err: error(*github.com/oras-project/oras-go/v3/registry/remote/errcode.ErrorResponse) *{
+          Method: "GET",
+          URL: *(*"net/url.URL")(0xf29700b81b0),
+          StatusCode: 401,
+== S15: ocm get cv 127.0.0.1:5055
+   Process 46667 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsNotFound
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: false
+     1x DC_failed
+          err: error(*fmt.wrapError) *{
+          msg: "GET \"http://127.0.0.1:5055/v2/_catalog?last=component-descriptor...+39 more",
+          err: error(*errors.errorString) *{
+          s: "basic credential not found",},}
+     1x CL_listErr
+          err: error(*fmt.wrapError) *{
+          msg: "failed to list repositories: GET \"http://127.0.0.1:5055/v2/_cata...+68 more",
+          msg: "GET \"http://127.0.0.1:5055/v2/_catalog?last=component-descriptor...+39 more",
+          err: error(*errors.errorString) ...,},}
+== S16: ocm get cv 127.0.0.1:5055 --detail names --latest
+   Process 46713 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055"
+     1x G_repoLevel
+          level: ""
+          err: error(*errors.errorString) *{
+          s: "--latest needs --detail versions or full",}
+== S17: ocm get cv ./out-clean --detail full
+   Process 46772 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "./out-clean"
+     1x L_effSel
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: true, detail: "full", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "full"
+          err: error nil
+     1x CL_noIdentity
+          identity: ocm.software/open-component-model/bindings/go/runtime.Identity nil
+     1x P_ctf
+     1x G_full
+          len(componentNames): 3
+     3x G_fullNoMatch
+          name: "ocm.software/demo/b"
+          versions: []string len: 1, cap: 1, ["2.0.0"]
+          name: "ocm.software/demo/c"
+          versions: []string len: 1, cap: 1, ["0.1.0"]
+          name: "ocm.software/demo/a"
+          versions: []string len: 2, cap: 2, ["1.1.0","1.0.0"]
+== S18: ocm transfer cv 127.0.0.1:5055/clean ./out-clean2
+   Process 46831 has exited with status 0
+   unresolved breakpoints: 0
+     1x T_repoSource
+          source: "127.0.0.1:5055/clean"
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: "clean"
+          plainHTTP: true
+          ociCredentials != nil: true
+     3x D_inBlock
+          repository: "clean/component-descriptors/ocm.software/demo/a"
+          repository: "clean/component-descriptors/ocm.software/demo/b"
+          repository: "clean/component-descriptors/ocm.software/demo/c"
+     1x D_afterBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+     1x D_page
+          pages: 1
+          len(names): 3
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     4x T_append
+          component: "ocm.software/demo/a"
+          v: "1.1.0"
+          v: "1.0.0"
+          component: "ocm.software/demo/b"
+          v: "2.0.0"
+          component: "ocm.software/demo/c"
+== S19: ocm transfer cv 127.0.0.1:5055 ./out-root2
+   Process 46891 has exited with status 1
+   unresolved breakpoints: 0
+     1x T_repoSource
+          source: "127.0.0.1:5055"
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     6x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+          repository: "component-descriptors/ocm.software/demo/b"
+          repository: "component-descriptors/ocm.software/demo/badver"
+          repository: "component-descriptors/ocm.software/demo/c"
+          repository: "component-descriptors/ocm.software/demo/junk"
+          repository: "component-descriptors/ocm.software/demo/v9only"
+     1x D_afterBlock
+          repository: "zzz/after-001"
+     1x D_page
+          pages: 1
+          len(names): 6
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     5x T_append
+          component: "ocm.software/demo/a"
+          v: "1.1.0"
+          v: "1.0.0"
+          component: "ocm.software/demo/b"
+          v: "2.0.0"
+          component: "ocm.software/demo/c"
+     2x R_requireVersions
+          component: "ocm.software/demo/badver"
+          component: "ocm.software/demo/junk"
+     2x T_unreadList
+          component: "ocm.software/demo/badver"
+          component: "ocm.software/demo/junk"
+     1x T_failClosed
+          len(unreadable): 2
+          len(components): 6
+== S20: ocm transfer cv 127.0.0.1:5055/broken ./out-root2 --latest
+   Process 46938 has exited with status 1
+   unresolved breakpoints: 0
+     1x T_repoSource
+          source: "127.0.0.1:5055/broken"
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: "broken"
+          plainHTTP: true
+          ociCredentials != nil: true
+     2x D_inBlock
+          repository: "broken/component-descriptors/ocm.software/x"
+          repository: "broken/component-descriptors/ocm.software/y"
+     1x D_afterBlock
+          repository: "clean/component-descriptors/ocm.software/demo/a"
+     1x D_page
+          pages: 1
+          len(names): 2
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     2x T_append
+          component: "ocm.software/x"
+          v: "1.1.0"
+          component: "ocm.software/y"
+          v: "2.0.0"
+== S21: ocm transfer cv 127.0.0.1:5055/clean ./out-root2 --constraint >9.0.0
+   Process 47000 has exited with status 1
+   unresolved breakpoints: 0
+     1x T_repoSource
+          source: "127.0.0.1:5055/clean"
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: "clean"
+          plainHTTP: true
+          ociCredentials != nil: true
+     3x D_inBlock
+          repository: "clean/component-descriptors/ocm.software/demo/a"
+          repository: "clean/component-descriptors/ocm.software/demo/b"
+          repository: "clean/component-descriptors/ocm.software/demo/c"
+     1x D_afterBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+     1x D_page
+          pages: 1
+          len(names): 3
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x T_noVersions
+          msg: "no versions found matching constraint \">9.0.0\""

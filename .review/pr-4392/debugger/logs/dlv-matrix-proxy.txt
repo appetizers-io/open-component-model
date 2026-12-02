@@ -1,0 +1,202 @@
+== S22: ocm get cv 127.0.0.1:5055/ocm.software/demo/a
+   Process 49287 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5055/ocm.software/demo/a"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_newLister
+          host: "127.0.0.1:5055"
+          subPath: "ocm.software/demo/a"
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x CL_none
+     1x CL_hint
+          hint: "127.0.0.1:5055//ocm.software/demo/a"
+== S23: ocm get cv 127.0.0.1:5057
+   Process 49376 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5057"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5057"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x DC_unsupported
+     1x CL_listErr
+          err: error(*fmt.wrapErrors) *{
+          msg: "registry does not support the distribution catalog endpoint: GET...+120 more",
+          errs: []error len: 2, cap: 2, [
+== S24: ocm get cv 127.0.0.1:5057
+   Process 49665 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5057"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5057"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x DC_unsupported
+     1x CL_listErr
+          err: error(*fmt.wrapErrors) *{
+          msg: "registry does not support the distribution catalog endpoint: GET...+129 more",
+          errs: []error len: 2, cap: 2, [
+== S25: ocm get cv 127.0.0.1:5057
+   Process 49739 has exited with status 1
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5057"
+     1x L_effNames
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {detailSet: false, detail: "names", latestSet: false, constraintSet: false, recursive: 0, output: "tree", outputSet: false}
+     1x G_repoLevel
+          level: "names"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5057"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x D_scanLimit
+     1x DC_callbackErr
+     1x CL_listErr
+          err: error(*fmt.wrapError) *{
+          msg: "catalog scan limit reached: no components found under \"component...+125 more",
+          err: error(*errors.errorString) *{
+          s: "catalog scan limit reached",},}
+== S26: ocm get cv 127.0.0.1:5057 --detail versions
+   Process 50213 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5057"
+     1x L_effSel
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {
+          detailSet: true,
+          detail: "versions",
+          latestSet: false,
+          constraintSet: false,
+          recursive: 0,
+     1x G_repoLevel
+          level: "versions"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5057"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+     1x D_afterBlock
+          repository: "zzz/other"
+     1x D_nonContig
+     1x D_page
+          pages: 1
+          len(names): 2
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x G_versions
+          len(componentNames): 2
+== S27: ocm get cv 127.0.0.1:5057 --detail versions
+   Process 50296 has exited with status 0
+   unresolved breakpoints: 0
+     1x G_repoRef
+          reference: "127.0.0.1:5057"
+     1x L_effSel
+          sel: ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.detailSelection {
+          detailSet: true,
+          detail: "versions",
+          latestSet: false,
+          constraintSet: false,
+          recursive: 0,
+     1x G_repoLevel
+          level: "versions"
+          err: error nil
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5057"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+     1x D_afterBlock
+          repository: "zzz/other"
+     1x D_page
+          pages: 1
+          len(names): 1
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     1x G_versions
+          len(componentNames): 1
+== S28: ocm transfer cv 127.0.0.1:5057 ./out-split
+   Process 50510 has exited with status 0
+   unresolved breakpoints: 0
+     1x T_repoSource
+          source: "127.0.0.1:5057"
+     1x CL_credsOK
+          creds != nil: true
+     1x P_oci
+     1x P_subPathFromURL
+          parsed.Path: ""
+     1x P_newLister
+          host: "127.0.0.1:5057"
+          subPath: ""
+          plainHTTP: true
+          ociCredentials != nil: true
+     1x D_inBlock
+          repository: "component-descriptors/ocm.software/demo/a"
+     1x D_afterBlock
+          repository: "zzz/other"
+     1x D_page
+          pages: 1
+          len(names): 1
+          cursor: (unreadable eval error: could not find symbol value for cursor)
+     1x D_blockComplete
+          pages: 1
+     1x DC_callbackErr
+     2x T_append
+          component: "ocm.software/demo/a"
+          v: "1.1.0"
+          v: "1.0.0"

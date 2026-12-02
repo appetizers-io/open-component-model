@@ -1,0 +1,8 @@
+version: 0.1
+log: {level: warn}
+storage:
+  filesystem: {rootdirectory: $WORKDIR/r1/data}
+http: {addr: 127.0.0.1:5055}
+auth:
+  htpasswd: {realm: ocm-review, path: $WORKDIR/r1/htpasswd}
+
