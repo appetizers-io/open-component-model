@@ -1,0 +1,49 @@
+package credentials_test
+
+import (
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	v1 "ocm.software/open-component-model/bindings/go/credentials/spec/config/v1"
+	"ocm.software/open-component-model/bindings/go/runtime"
+)
+
+// Blog example "An exact match after an overlapping entry": hostname-only "broad" first,
+// the same host with port 443 "specific" second. Counts which entry resolves, for a
+// path-less lookup and for a lookup with a repository path, as a real OCI request has.
+func TestReviewPR4341BlogExactProbe(t *testing.T) {
+	const yaml = `
+type: credentials.config.ocm.software
+consumers:
+  - identities:
+      - type: OCIRegistry
+        hostname: ghcr.io
+    credentials:
+      - type: Credentials/v1
+        properties:
+          username: broad
+  - identities:
+      - type: OCIRegistry
+        hostname: ghcr.io
+        port: "443"
+    credentials:
+      - type: Credentials/v1
+        properties:
+          username: specific
+`
+	for _, lookup := range []runtime.Identity{
+		{"type": "OCIRegistry", "hostname": "ghcr.io", "port": "443"},
+		{"type": "OCIRegistry", "hostname": "ghcr.io", "port": "443", "path": "my-org/repo"},
+	} {
+		counts := map[string]int{}
+		for range 40 {
+			graph, err := GetGraph(t, yaml)
+			require.NoError(t, err)
+			typed, err := graph.Resolve(t.Context(), lookup.DeepCopy())
+			require.NoError(t, err)
+			counts[typed.(*v1.DirectCredentials).Properties["username"]]++
+		}
+		t.Logf("lookup=%s counts=%v", lookup.String(), counts)
+	}
+}

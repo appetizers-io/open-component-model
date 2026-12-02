@@ -1,0 +1,8 @@
+== mut 0e260aad37
+    zz_review_blog_exact_probe_test.go:47: lookup=hostname=ghcr.io,port=443,type=OCIRegistry counts=map[broad:40]
+    zz_review_blog_exact_probe_test.go:47: lookup=hostname=ghcr.io,path=my-org/repo,port=443,type=OCIRegistry counts=map[broad:40]
+ok  	ocm.software/open-component-model/bindings/go/credentials	0.199s
+== base 39a25a4498
+    zz_review_blog_exact_probe_test.go:47: lookup=hostname=ghcr.io,port=443,type=OCIRegistry counts=map[specific:40]
+    zz_review_blog_exact_probe_test.go:47: lookup=hostname=ghcr.io,path=my-org/repo,port=443,type=OCIRegistry counts=map[broad:34 specific:6]
+ok  	ocm.software/open-component-model/bindings/go/credentials	0.212s

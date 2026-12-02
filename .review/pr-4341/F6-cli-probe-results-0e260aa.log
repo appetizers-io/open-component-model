@@ -1,0 +1,145 @@
+fixture=single-then-deep repo=my-org/team/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+warnings in last run:
+  (none)
+
+fixture=single-then-deep repo=my-org/team/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+warnings in last run:
+  (none)
+
+fixture=blog-catchall repo=my-org/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+     8 catchall-user:pw
+warnings in last run:
+  time=2026-12-01T18:53:49.363+01:00 level=WARN msg="credential consumer identity is shadowed by an earlier entry and is never selected for its own identity; put more specific entries first" identity="hostname=127.0.0.1,path=my-org/*,port=62215,type=OCIRegistry" position=1 shadowedBy="hostname=127.0.0.1,port=62215,type=OCIRegistry" shadowedByPosition=0
+
+fixture=blog-catchall repo=my-org/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+     7 catchall-user:pw
+     1 org-user:pw
+warnings in last run:
+  (none)
+
+fixture=blog-nested repo=my-org/team/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+     8 org-user:pw
+warnings in last run:
+  time=2026-12-01T18:53:50.760+01:00 level=WARN msg="credential consumer identity is shadowed by an earlier entry and is never selected for its own identity; put more specific entries first" identity="hostname=127.0.0.1,path=my-org/team/*,port=62279,type=OCIRegistry" position=1 shadowedBy="hostname=127.0.0.1,path=my-org/*/*,port=62279,type=OCIRegistry" shadowedByPosition=0
+
+fixture=blog-nested repo=my-org/team/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+     6 org-user:pw
+     2 team-user:pw
+warnings in last run:
+  (none)
+
+fixture=blog-partial repo=any/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+warnings in last run:
+  time=2026-12-01T18:53:52.131+01:00 level=WARN msg="credential consumer identity is configured more than once; the first entry wins and the later entry is ignored" identity="hostname=127.0.0.1,port=62338,type=OCIRegistry" first=0 ignored=1
+
+fixture=blog-partial repo=any/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+     8 my-user:new-token
+warnings in last run:
+  (none)
+
+fixture=blog-typed repo=my-org/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+     8 untyped-user:pw
+warnings in last run:
+  time=2026-12-01T18:53:53.546+01:00 level=WARN msg="credential consumer identity is configured more than once; the first entry wins and the later entry is ignored" identity="hostname=127.0.0.1,port=62397,type=OCIRegistry" first=0 ignored=1
+
+fixture=blog-typed repo=my-org/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+     8 typed-user:pw
+warnings in last run:
+  (none)
+
+fixture=pathprefix-short-first repo=my-org/team/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+     8 org-user:pw
+warnings in last run:
+  (none)
+
+fixture=pathprefix-short-first repo=my-org/team/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+     8 org-user:pw
+warnings in last run:
+  (none)
+
+fixture=brace-short-first repo=my-org/team/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+     8 org-user:pw
+warnings in last run:
+  (none)
+
+fixture=brace-short-first repo=my-org/team/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+     8 org-user:pw
+warnings in last run:
+  (none)
+
+fixture=deep-short-first repo=my-org/team/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+     8 org-user:pw
+warnings in last run:
+  time=2026-12-01T18:54:49.511+01:00 level=WARN msg="credential consumer identity is shadowed by an earlier entry and is never selected for its own identity; put more specific entries first" identity="hostname=127.0.0.1,path=my-org/team/**,port=63612,type=OCIRegistry" position=1 shadowedBy="hostname=127.0.0.1,path=my-org/**,port=63612,type=OCIRegistry" shadowedByPosition=0
+
+fixture=deep-short-first repo=my-org/team/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+     6 org-user:pw
+     2 team-user:pw
+warnings in last run:
+  (none)
+
+fixture=brace-long-first repo=my-org/team/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+     6 team-user:pw
+warnings in last run:
+  (none)
+
+fixture=brace-long-first repo=my-org/team/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+     1 org-user:pw
+     5 team-user:pw
+warnings in last run:
+  (none)
+
+fixture=brace-team-only repo=my-org/team/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+     6 team-user:pw
+warnings in last run:
+  (none)
+
+fixture=brace-team-only repo=my-org/team/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+     6 team-user:pw
+warnings in last run:
+  (none)
+
+fixture=blog-exact repo=my-org/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+    12 specific:pw
+warnings in last run:
+  (none)
+
+fixture=blog-exact repo=my-org/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+    12 specific:pw
+warnings in last run:
+  (none)
+
+fixture=blog-exact-reversed repo=my-org/repo bin=ocm-head-0e260aa
+credentials sent (user:password, count):
+    12 specific:pw
+warnings in last run:
+  (none)
+
+fixture=blog-exact-reversed repo=my-org/repo bin=ocm-main-39a25a4
+credentials sent (user:password, count):
+    12 specific:pw
+warnings in last run:
+  (none)
+
