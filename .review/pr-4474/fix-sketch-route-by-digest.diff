@@ -1,0 +1,62 @@
+diff --git a/bindings/go/transfer/internal/graph.go b/bindings/go/transfer/internal/graph.go
+index 37975a34f2..2776ea493a 100644
+--- a/bindings/go/transfer/internal/graph.go
++++ b/bindings/go/transfer/internal/graph.go
+@@ -446,7 +446,7 @@ func processResource(ctx context.Context, resource descriptorv2.Resource, access
+ 		}
+ 		return nil, nil
+ 	case *helmv1.Helm:
+-		if isHTTPHelmChart(acc) {
++		if copiesChartArchive(resource, acc) {
+ 			if err := processHTTPHelm(resource, id, val, tgd, toSpec, resourceTransformIDs, i); err != nil {
+ 				return nil, fmt.Errorf("cannot process Helm Chart resource: %w", err)
+ 			}
+diff --git a/bindings/go/transfer/internal/helm.go b/bindings/go/transfer/internal/helm.go
+index 8cfaa0545f..06b77de6c0 100644
+--- a/bindings/go/transfer/internal/helm.go
++++ b/bindings/go/transfer/internal/helm.go
+@@ -23,6 +23,17 @@ func isHTTPHelmChart(access *helmv1.Helm) bool {
+ 	return !strings.HasPrefix(access.HelmRepository, "oci://")
+ }
+ 
++// copiesChartArchive reports whether a Helm chart is copied as its tgz instead of being
++// converted to OCI: a chart from an HTTP(S) repository, or any chart whose recorded digest
++// is genericBlobDigest/v1 of the tgz. OCM v1 records that digest for oci:// charts as well,
++// and converting such a chart would replace the signed digest.
++func copiesChartArchive(resource v2.Resource, access *helmv1.Helm) bool {
++	if isHTTPHelmChart(access) {
++		return true
++	}
++	return resource.Digest != nil && resource.Digest.NormalisationAlgorithm == descriptor.GenericBlobDigestV1
++}
++
+ // appendGetHelmChartTransform appends the GetHelmChart transformation that downloads the
+ // chart of resource, and its provenance file if there is one, into file buffers.
+ func appendGetHelmChartTransform(tgd *transformv1alpha1.TransformationGraphDefinition, resource v2.Resource, val *discoveryValue, getResourceID string) error {
+diff --git a/bindings/go/transfer/internal/oci_uploader.go b/bindings/go/transfer/internal/oci_uploader.go
+index e8ee29ac99..a7690eaa08 100644
+--- a/bindings/go/transfer/internal/oci_uploader.go
++++ b/bindings/go/transfer/internal/oci_uploader.go
+@@ -78,7 +78,7 @@ func processOCIUploader(ctx context.Context, resource descriptorv2.Resource, acc
+ 	case *ociv1.RelativeOCIReference:
+ 		defaultImageReference = transferv1alpha1.DefaultOCIImageReferenceRelative
+ 	case *helmv1.Helm:
+-		if isHTTPHelmChart(acc) {
++		if copiesChartArchive(resource, acc) {
+ 			return nil, fmt.Errorf("oci uploader cannot upload helm chart from HTTP repository %q: only oci:// charts are uploaded (adjust match)", acc.HelmRepository)
+ 		}
+ 		defaultImageReference = transferv1alpha1.DefaultOCIImageReferenceHelm
+diff --git a/bindings/go/transfer/v1alpha1/spec/oci_uploader.go b/bindings/go/transfer/v1alpha1/spec/oci_uploader.go
+index 12bfb8f777..7e614bf284 100644
+--- a/bindings/go/transfer/v1alpha1/spec/oci_uploader.go
++++ b/bindings/go/transfer/v1alpha1/spec/oci_uploader.go
+@@ -52,7 +52,8 @@ const DefaultOCIUploaderMatch = `target.type == "OCIRepository"
+   && (resource.access.isType(["OCIImage", "relativeOciReference"])
+     || (resource.access.isType("Helm")
+       && has(resource.access.helmRepository)
+-      && resource.access.helmRepository.startsWith("oci://"))
++      && resource.access.helmRepository.startsWith("oci://")
++      && !(has(resource.digest) && resource.digest.normalisationAlgorithm == "genericBlobDigest/v1"))
+     || (resource.access.isType("LocalBlob")
+       && has(resource.access.mediaType)
+       && (isOCIManifest(resource.access.mediaType)

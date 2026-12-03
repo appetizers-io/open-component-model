@@ -1,0 +1,14 @@
+> [bpDispatch]
+"oci://127.0.0.1:5443/charts"
+	NormalisationAlgorithm: "genericBlobDigest/v1",
+	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+> [bpProcessHelmOCI]
+	NormalisationAlgorithm: "genericBlobDigest/v1",
+	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+> [bpConvertOverwrite]
+   137:			NormalisationAlgorithm: "ociArtifactDigest/v1",
+   138:			Value:                  result.Desc.Digest.Encoded(),
+	NormalisationAlgorithm: "genericBlobDigest/v1",
+	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+"sha256:4bac5c595519378ffd2073b26ff8be215ff8932b82c08e44e2c2a5d6d...+7 more"
+$S/dlv/v1oci.cmds:12: Process 81751 has exited with status 0
