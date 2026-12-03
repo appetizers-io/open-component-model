@@ -27,7 +27,6 @@ import (
 )
 
 const (
-	hashAlgorithmSHA256 = "SHA-256"
 	// genericBlobDigestV1 is the normalisation algorithm for a plain
 	// downloaded blob.
 	genericBlobDigestV1 = "genericBlobDigest/v1"
@@ -194,11 +193,23 @@ func (r *ResourceRepository) GetResourceDigestProcessorCredentialConsumerIdentit
 
 // ProcessResourceDigest establishes a wget access resource's digest, either by
 // pinning from source-advertised response headers via a single HEAD (Require,
-// Prefer) or by downloading and hashing SHA-256 (Skip, or Prefer with nothing
+// Prefer) or by downloading and hashing (Skip, or Prefer with nothing
 // advertised). A pinned Digest must agree with whichever authority was used.
+// Downloaded bytes are hashed with SHA-256, or with SHA-512 when the pinned
+// Digest uses it, so a digest pinned from an ecosystem that records SHA-512
+// (npm lockfile integrity) can be verified without switching algorithms.
 func (r *ResourceRepository) ProcessResourceDigest(ctx context.Context, resource *descriptor.Resource, credentials runtime.Typed) (*descriptor.Resource, error) {
 	url := policyURL(resource)
 	mode := r.checksumConfig.ModeForURL(url)
+
+	algorithm := checksum.StorageAlgorithm
+	if resource.Digest != nil {
+		pinned, ok := checksum.ByOCMName(resource.Digest.HashAlgorithm)
+		if !ok || (pinned.Hash != checksum.SHA256.Hash && pinned.Hash != checksum.SHA512.Hash) {
+			return nil, fmt.Errorf("unsupported hash algorithm: expected %s or %s, got %s", checksum.SHA256.OCMName, checksum.SHA512.OCMName, resource.Digest.HashAlgorithm)
+		}
+		algorithm = pinned
+	}
 
 	switch mode {
 	case checksumhttpv1alpha1.ChecksumModeRequire, checksumhttpv1alpha1.ChecksumModePrefer:
@@ -206,14 +217,14 @@ func (r *ResourceRepository) ProcessResourceDigest(ctx context.Context, resource
 		if mode == checksumhttpv1alpha1.ChecksumModeRequire {
 			policy.OnMissing = checksum.Fail
 		}
-		result, done, err := r.processDigestViaPeek(ctx, resource, credentials, policy)
+		result, done, err := r.processDigestViaPeek(ctx, resource, credentials, policy, algorithm)
 		if err != nil {
 			return nil, err
 		}
 		if done {
 			return result, nil
 		}
-		slog.DebugContext(ctx, "wget: no source-advertised checksum; downloading and hashing SHA-256", "url", url)
+		slog.DebugContext(ctx, "wget: no source-advertised checksum; downloading and hashing", "url", url, "algorithm", algorithm.OCMName)
 	case checksumhttpv1alpha1.ChecksumModeSkip:
 		// Never consult source checksums; always download and hash.
 	}
@@ -228,35 +239,31 @@ func (r *ResourceRepository) ProcessResourceDigest(ctx context.Context, resource
 	if err != nil {
 		return nil, fmt.Errorf("error reading resource for digest processing: %w", err)
 	}
-	h := checksum.StorageAlgorithm.New()
+	h := algorithm.New()
 	_, copyErr := blob.CopyReader(h, rc)
 	if err := errors.Join(copyErr, rc.Close()); err != nil {
 		return nil, fmt.Errorf("error reading resource for digest processing: %w", err)
 	}
-	sha := hex.EncodeToString(h.Sum(nil))
+	sum := hex.EncodeToString(h.Sum(nil))
 
 	resource = resource.DeepCopy()
 	if resource.Digest == nil {
 		resource.Digest = &descriptor.Digest{
-			HashAlgorithm:          hashAlgorithmSHA256,
+			HashAlgorithm:          algorithm.OCMName,
 			NormalisationAlgorithm: genericBlobDigestV1,
-			Value:                  sha,
+			Value:                  sum,
 		}
-		slog.DebugContext(ctx, "wget: digest recorded from downloaded bytes", "url", wget.URL, "value", sha)
+		slog.DebugContext(ctx, "wget: digest recorded from downloaded bytes", "url", wget.URL, "value", sum)
 		return resource, nil
 	}
 
-	if resource.Digest.HashAlgorithm != hashAlgorithmSHA256 {
-		return nil, fmt.Errorf("unsupported hash algorithm: expected %s, got %s", hashAlgorithmSHA256, resource.Digest.HashAlgorithm)
-	}
 	if resource.Digest.NormalisationAlgorithm != genericBlobDigestV1 {
 		return nil, fmt.Errorf("unsupported normalisation algorithm: expected %s, got %s", genericBlobDigestV1, resource.Digest.NormalisationAlgorithm)
 	}
-	want := strings.TrimPrefix(resource.Digest.Value, "sha256:")
-	if !strings.EqualFold(want, sha) {
-		return nil, fmt.Errorf("digest mismatch: expected %s, got %s", resource.Digest.Value, sha)
+	if !strings.EqualFold(pinnedHex(resource.Digest.Value), sum) {
+		return nil, fmt.Errorf("digest mismatch: expected %s, got %s", resource.Digest.Value, sum)
 	}
-	slog.DebugContext(ctx, "wget: pinned digest matches downloaded bytes", "url", wget.URL, "value", sha)
+	slog.DebugContext(ctx, "wget: pinned digest matches downloaded bytes", "url", wget.URL, "value", sum)
 
 	return resource, nil
 }
@@ -278,15 +285,21 @@ func (r *ResourceRepository) processDigestViaPeek(
 	resource *descriptor.Resource,
 	credentials runtime.Typed,
 	policy checksum.Policy,
+	algorithm checksum.Algorithm,
 ) (*descriptor.Resource, bool, error) {
 	url := policyURL(resource)
 	// The access-side pin becomes the resource digest, which OCM/OCI storage
 	// and signing accept only as SHA-256 or SHA-512. A source advertising only
 	// a weaker algorithm (MD5, SHA-1) is treated as "not advertised", so Require
-	// fails and Prefer falls through to download-and-hash SHA-256 — a weak
-	// algorithm never leaks into the descriptor. SHA-256 wins when both offered.
+	// fails and Prefer falls through to download-and-hash — a weak algorithm
+	// never leaks into the descriptor. SHA-256 wins when both offered. A pinned
+	// digest only accepts its own algorithm, so a source advertising SHA-256 does
+	// not make a SHA-512 pin fail before the download could have verified it.
 	prefer := []checksum.Algorithm{checksum.SHA256, checksum.SHA512}
-	slog.DebugContext(ctx, "wget: peeking source-advertised checksum", "url", url, "prefer", []string{checksum.SHA256.OCMName, checksum.SHA512.OCMName})
+	if resource.Digest != nil {
+		prefer = []checksum.Algorithm{algorithm}
+	}
+	slog.DebugContext(ctx, "wget: peeking source-advertised checksum", "url", url, "prefer", algorithmNames(prefer))
 
 	// HEAD must mirror the download's inputs and redirect policy so it probes
 	// the same bytes and never forwards credentials across a redirect.
@@ -320,12 +333,7 @@ func (r *ResourceRepository) processDigestViaPeek(
 		if out.Digest.NormalisationAlgorithm != "" && out.Digest.NormalisationAlgorithm != genericBlobDigestV1 {
 			return nil, false, fmt.Errorf("unsupported normalisation algorithm: expected %s, got %s", genericBlobDigestV1, out.Digest.NormalisationAlgorithm)
 		}
-		// Pinned value may be bare hex or go-digest form ("sha256:<hex>").
-		pinnedHex := strings.ToLower(out.Digest.Value)
-		if idx := strings.IndexByte(pinnedHex, ':'); idx >= 0 {
-			pinnedHex = pinnedHex[idx+1:]
-		}
-		if !strings.EqualFold(pinnedHex, exp.Value) {
+		if !strings.EqualFold(pinnedHex(out.Digest.Value), exp.Value) {
 			return nil, false, fmt.Errorf("pinned digest %s does not match source-advertised %s digest %s", out.Digest.Value, exp.Algorithm.OCMName, exp.Value)
 		}
 	}
@@ -336,6 +344,23 @@ func (r *ResourceRepository) processDigestViaPeek(
 	}
 	slog.DebugContext(ctx, "wget: digest pinned from source-advertised checksum", "url", url, "algorithm", exp.Algorithm.OCMName, "value", exp.Value)
 	return out, true, nil
+}
+
+// pinnedHex returns the hex value of a pinned digest, which may be bare hex or
+// in go-digest form ("sha256:<hex>").
+func pinnedHex(value string) string {
+	if _, encoded, ok := strings.Cut(value, ":"); ok {
+		return encoded
+	}
+	return value
+}
+
+func algorithmNames(algorithms []checksum.Algorithm) []string {
+	names := make([]string, 0, len(algorithms))
+	for _, a := range algorithms {
+		names = append(names, a.OCMName)
+	}
+	return names
 }
 
 // policyURL returns the URL used for wget-config host matching, or "" for a

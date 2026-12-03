@@ -448,7 +448,7 @@ func TestProcessResourceDigest(t *testing.T) {
 			repository.WithChecksumConfig(&checksumhttpv1alpha1.Config{Mode: checksumhttpv1alpha1.ChecksumModeSkip}))
 		resource := wgetResource(t, server.URL, map[string]any{"url": server.URL + "/resource"})
 		resource.Digest = &descruntime.Digest{
-			HashAlgorithm:          "SHA-512",
+			HashAlgorithm:          "MD5",
 			NormalisationAlgorithm: "genericBlobDigest/v1",
 			Value:                  godigest.FromBytes(content).Encoded(),
 		}
@@ -456,6 +456,36 @@ func TestProcessResourceDigest(t *testing.T) {
 		_, err := repo.ProcessResourceDigest(t.Context(), resource, nil)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "unsupported hash algorithm")
+	})
+
+	t.Run("verifies a pinned SHA-512 digest with SHA-512", func(t *testing.T) {
+		t.Parallel()
+		content := []byte("npm tarball")
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("X-Checksum-Sha256", godigest.FromBytes(content).Encoded())
+			_, _ = w.Write(content)
+		}))
+		defer server.Close()
+
+		for _, mode := range []checksumhttpv1alpha1.ChecksumMode{checksumhttpv1alpha1.ChecksumModeSkip, checksumhttpv1alpha1.ChecksumModePrefer} {
+			repo := repository.NewResourceRepository(repository.WithHTTPClient(server.Client()),
+				repository.WithChecksumConfig(&checksumhttpv1alpha1.Config{Mode: mode}))
+			resource := wgetResource(t, server.URL, map[string]any{"url": server.URL + "/resource"})
+			resource.Digest = &descruntime.Digest{
+				HashAlgorithm:          "SHA-512",
+				NormalisationAlgorithm: "genericBlobDigest/v1",
+				Value:                  godigest.SHA512.FromBytes(content).Encoded(),
+			}
+
+			processed, err := repo.ProcessResourceDigest(t.Context(), resource, nil)
+			require.NoError(t, err, "mode %s", mode)
+			assert.Equal(t, "SHA-512", processed.Digest.HashAlgorithm)
+			assert.Equal(t, godigest.SHA512.FromBytes(content).Encoded(), processed.Digest.Value)
+
+			resource.Digest.Value = godigest.SHA512.FromBytes([]byte("tampered")).Encoded()
+			_, err = repo.ProcessResourceDigest(t.Context(), resource, nil)
+			require.ErrorContains(t, err, "digest mismatch", "mode %s", mode)
+		}
 	})
 
 	t.Run("fails on unsupported normalisation algorithm", func(t *testing.T) {
