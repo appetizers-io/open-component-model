@@ -1,0 +1,181 @@
+----- [base] ocm get cv ./fx/ctf//ocm.software/demo/a
+ NESTING  COMPONENT            VERSION  PROVIDER  IDENTITY                               
+ ├─       ocm.software/demo/a  2.0.0    acme.org  name=ocm.software/demo/a,version=2.0.0 
+ └─       ocm.software/demo/a  1.0.0    acme.org  name=ocm.software/demo/a,version=1.0.0 
+exit=0
+----- [head] ocm get cv ./fx/ctf//ocm.software/demo/a
+ COMPONENT           │ VERSION 
+─────────────────────┼─────────
+ ocm.software/demo/a │ 2.0.0   
+                     │ 1.0.0   
+exit=0
+
+----- [base] ocm get cv ./fx/ctf//ocm.software/demo/a -o table
+ COMPONENT           │ VERSION │ PROVIDER 
+─────────────────────┼─────────┼──────────
+ ocm.software/demo/a │ 2.0.0   │ acme.org 
+                     │ 1.0.0   │          
+exit=0
+----- [head] ocm get cv ./fx/ctf//ocm.software/demo/a -o table
+ COMPONENT           │ VERSION 
+─────────────────────┼─────────
+ ocm.software/demo/a │ 2.0.0   
+                     │ 1.0.0   
+exit=0
+
+----- [base] ocm get cv ./fx/ctf
+ NESTING  COMPONENT            VERSION  PROVIDER   IDENTITY                               
+ ├─       ocm.software/demo/a  2.0.0    acme.org   name=ocm.software/demo/a,version=2.0.0 
+ ├─       ocm.software/demo/b  1.0.0    other.org  name=ocm.software/demo/b,version=1.0.0 
+ └─       ocm.software/demo/a  1.0.0    acme.org   name=ocm.software/demo/a,version=1.0.0 
+exit=0
+----- [head] ocm get cv ./fx/ctf
+ COMPONENT           │ VERSION 
+─────────────────────┼─────────
+ ocm.software/demo/a │ 2.0.0   
+                     │ 1.0.0   
+ ocm.software/demo/b │ 1.0.0   
+exit=0
+
+----- [base] ocm get cv ./fx/ctf//ocm.software/demo/a:1.0.0
+ NESTING  COMPONENT            VERSION  PROVIDER  IDENTITY                               
+ └─       ocm.software/demo/a  1.0.0    acme.org  name=ocm.software/demo/a,version=1.0.0 
+exit=0
+----- [head] ocm get cv ./fx/ctf//ocm.software/demo/a:1.0.0
+ NESTING  COMPONENT                         VERSION  PROVIDER  IDENTITY                               
+          ./fx/ctf (CommonTransportFormat)                                                            
+    └─    ocm.software/demo/a               1.0.0    acme.org  name=ocm.software/demo/a,version=1.0.0 
+exit=0
+
+----- [base] ocm get component ./fx/ctf//ocm.software/demo/a:1.0.0
+ NESTING  COMPONENT            VERSION  PROVIDER  IDENTITY                               
+ └─       ocm.software/demo/a  1.0.0    acme.org  name=ocm.software/demo/a,version=1.0.0 
+exit=0
+----- [head] ocm get component ./fx/ctf//ocm.software/demo/a:1.0.0
+Error: "./fx/ctf//ocm.software/demo/a:1.0.0" is a component reference; "ocm get components" lists the component names of a repository. To list the versions of one component use "ocm get cv ./fx/ctf//ocm.software/demo/a:1.0.0"
+exit=1
+
+----- [base] ocm get comp ./fx/ctf
+ NESTING  COMPONENT            VERSION  PROVIDER   IDENTITY                               
+ ├─       ocm.software/demo/a  2.0.0    acme.org   name=ocm.software/demo/a,version=2.0.0 
+ ├─       ocm.software/demo/b  1.0.0    other.org  name=ocm.software/demo/b,version=1.0.0 
+ └─       ocm.software/demo/a  1.0.0    acme.org   name=ocm.software/demo/a,version=1.0.0 
+exit=0
+----- [head] ocm get comp ./fx/ctf
+ COMPONENT           
+─────────────────────
+ ocm.software/demo/a 
+ ocm.software/demo/b 
+exit=0
+
+----- [base] ocm get cv ./fx/ctf//ocm.software/demo/a --latest -o table
+ COMPONENT           │ VERSION │ PROVIDER 
+─────────────────────┼─────────┼──────────
+ ocm.software/demo/a │ 2.0.0   │ acme.org 
+exit=0
+----- [head] ocm get cv ./fx/ctf//ocm.software/demo/a --latest -o table
+ COMPONENT           │ VERSION 
+─────────────────────┼─────────
+ ocm.software/demo/a │ 2.0.0   
+exit=0
+
+----- [base] ocm get cv ./fx/ctf//ocm.software/demo/nope
+Error: failed to render components: traversing component version graph failed: no roots provided and no roots found in the dag, cannot discover
+exit=1
+----- [head] ocm get cv ./fx/ctf//ocm.software/demo/nope
+time=2026-12-02T18:07:22.220+01:00 level=ERROR msg="skipping component that could not be read" component=ocm.software/demo/nope error="no readable component versions"
+Error: no components in the repository could be read: ocm.software/demo/nope: no readable component versions
+exit=1
+
+----- [base] ocm get cv ./fx/ctf//ocm.software/demo/a --constraint >9.0.0
+Error: failed to render components: traversing component version graph failed: no roots provided and no roots found in the dag, cannot discover
+exit=1
+----- [head] ocm get cv ./fx/ctf//ocm.software/demo/a --constraint >9.0.0
+ COMPONENT │ VERSION 
+───────────┼─────────
+exit=0
+
+----- [base] ocm get cv 127.0.0.1:5055
+Error: could not list components in repository 127.0.0.1:5055: component listing in repositories of type *oci.Repository not supported
+exit=1
+----- [head] ocm get cv 127.0.0.1:5055
+time=2026-12-02T18:07:22.319+01:00 level=ERROR msg="skipping component that could not be read" component=junk/thing error="no readable component versions"
+time=2026-12-02T18:07:22.319+01:00 level=ERROR msg="Listing component versions: item failed" item=junk/thing inFlight=2 runners=4 duration=0s error="no readable component versions"
+time=2026-12-02T18:07:22.320+01:00 level=WARN msg="skipped 1 of 3 components that could not be read" skipped=[junk/thing]
+ COMPONENT           │ VERSION 
+─────────────────────┼─────────
+ ocm.software/demo/a │ 2.0.0   
+                     │ 1.0.0   
+ ocm.software/demo/b │ 1.0.0   
+exit=0
+
+----- [base] ocm get cv 127.0.0.1:5055 --constraint >9.0.0
+Error: could not list components in repository 127.0.0.1:5055: component listing in repositories of type *oci.Repository not supported
+exit=1
+----- [head] ocm get cv 127.0.0.1:5055 --constraint >9.0.0
+time=2026-12-02T18:07:22.366+01:00 level=ERROR msg="skipping component that could not be read" component=junk/thing error="no readable component versions"
+time=2026-12-02T18:07:22.366+01:00 level=ERROR msg="Listing component versions: item failed" item=junk/thing inFlight=2 runners=4 duration=0s error="no readable component versions"
+time=2026-12-02T18:07:22.366+01:00 level=WARN msg="skipped 1 of 3 components that could not be read" skipped=[junk/thing]
+ COMPONENT │ VERSION 
+───────────┼─────────
+exit=0
+
+----- [base] ocm get cv 127.0.0.1:5055/clean -o json
+Error: could not list components in repository 127.0.0.1:5055: component listing in repositories of type *oci.Repository not supported
+exit=1
+----- [head] ocm get cv 127.0.0.1:5055/clean -o json
+[
+  {
+    "meta": {
+      "schemaVersion": "v2"
+    },
+    "component": {
+      "name": "ocm.software/demo/a",
+      "version": "2.0.0",
+      "repositoryContexts": null,
+      "provider": "acme.org",
+      "resources": [
+        {
+exit=0
+
+----- [base] ocm get components 127.0.0.1:5055
+Error: could not list components in repository 127.0.0.1:5055: component listing in repositories of type *oci.Repository not supported
+exit=1
+----- [head] ocm get components 127.0.0.1:5055
+ COMPONENT           
+─────────────────────
+ junk/thing          
+ ocm.software/demo/a 
+ ocm.software/demo/b 
+exit=0
+
+----- [base] ocm get components 127.0.0.1:5055//ocm.software/demo/a
+ NESTING  COMPONENT            VERSION  PROVIDER  IDENTITY                               
+ ├─       ocm.software/demo/a  2.0.0    acme.org  name=ocm.software/demo/a,version=2.0.0 
+ └─       ocm.software/demo/a  1.0.0    acme.org  name=ocm.software/demo/a,version=1.0.0 
+exit=0
+----- [head] ocm get components 127.0.0.1:5055//ocm.software/demo/a
+Error: "127.0.0.1:5055//ocm.software/demo/a" is a component reference; "ocm get components" lists the component names of a repository. To list the versions of one component use "ocm get cv 127.0.0.1:5055//ocm.software/demo/a"
+exit=1
+
+----- [base] ocm get components 127.0.0.1:5055/ocm.software/demo/a
+Error: could not list components in repository 127.0.0.1:5055: component listing in repositories of type *oci.Repository not supported
+exit=1
+----- [head] ocm get components 127.0.0.1:5055/ocm.software/demo/a
+Error: no components found in repository "127.0.0.1:5055/ocm.software/demo/a"; did you mean "ocm get cv 127.0.0.1:5055//ocm.software/demo/a"?
+exit=1
+
+----- [base] ocm get cv 127.0.0.1:5055/ocm.software/demo/a
+Error: could not list components in repository 127.0.0.1:5055: component listing in repositories of type *oci.Repository not supported
+exit=1
+----- [head] ocm get cv 127.0.0.1:5055/ocm.software/demo/a
+Error: no components found in repository "127.0.0.1:5055/ocm.software/demo/a"; did you mean "127.0.0.1:5055//ocm.software/demo/a"?
+exit=1
+
+----- [base] ocm transfer cv 127.0.0.1:5055/clean ./out-2571
+time=2026-12-02T18:07:22.733+01:00 level=ERROR msg="Resolving component versions: operation failed" duration=0s error="could not list components in source repository: component listing in repositories of type *oci.Repository is not supported; specify a compone
+Error: could not list components in source repository: component listing in repositories of type *oci.Repository is not supported; specify a component in the source reference
+exit=1
+----- [head] ocm transfer cv 127.0.0.1:5055/clean ./out-2571
+exit=0
+

@@ -1,0 +1,6 @@
+version: 0.1
+log: {level: warn}
+storage:
+  filesystem: {rootdirectory: $WORKDIR/r1/data}
+http: {addr: 127.0.0.1:5056}
+catalog: {maxentries: 2}

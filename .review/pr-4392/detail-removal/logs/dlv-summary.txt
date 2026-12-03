@@ -1,0 +1,81 @@
+== D1: ocm get cv ./fx/ctf//ocm.software/demo/a
+   failed dlv commands: 0
+   HIT D_defTable
+       outputSet = false
+       output = "table"
+   HIT D_compOutput
+       output = "table"
+       pinned = false
+   HIT D_compTable
+       entries = []ocm.software/open-component-model/bindings/go/cli/cmd/get/component-version.componentVersionEntry len: 2, cap: 2, [
+   44852 has exited with status 0
+== D2: ocm get cv ./fx/ctf//ocm.software/demo/a:1.0.0
+   failed dlv commands: 0
+   HIT D_defTree
+       pinned = true
+       recursive = 0
+   HIT D_compOutput
+       output = "tree"
+       pinned = true
+   44883 has exited with status 0
+== D3: ocm get cv ./fx/ctf
+   failed dlv commands: 0
+   HIT D_defTable
+       outputSet = false
+       output = "table"
+   HIT D_repoOutput
+       output = "table"
+   HIT D_repoTable
+       len(entries) = 3
+   44945 has exited with status 0
+== D4: ocm get component ./fx/ctf//ocm.software/demo/a:1.0.0
+   failed dlv commands: 0
+   HIT D_compsRejectCheck
+       parsed.Component = ("*ocm.software/open-component-model/bindings/go/oci/compref.Ref")(0x4e8c0fd43ce0)
+   44989 has exited with status 1
+== D5 (bad quoting, rerun below)
+   failed dlv commands: 0
+   45131 has exited with status 1
+== D6: ocm get cv 127.0.0.1:5056 --latest
+   failed dlv commands: 0
+   HIT D_defTable
+       outputSet = false
+       output = "table"
+   HIT D_repoOutput
+       output = "table"
+   HIT D_pageSize
+       reg.RepositoryListPageSize = 0
+   HIT D_noVersions
+       component = "junk/thing"
+   HIT D_someSkipped
+       skipped = []string len: 1, cap: 1, [
+       len(entries) = 2
+   HIT D_repoTable
+       len(entries) = 2
+   45265 has exited with status 0
+== D7: ocm get components 127.0.0.1:5055
+   failed dlv commands: 0
+   HIT D_compsRejectCheck
+       parsed.Component = *ocm.software/open-component-model/bindings/go/oci/compref.Ref nil
+   HIT D_pageSize
+       reg.RepositoryListPageSize = 0
+   HIT D_compsRender
+       componentNames = []string len: 3, cap: 3, [
+   45337 has exited with status 0
+== D5: ocm get cv 127.0.0.1:5055 --constraint >9.0.0
+   failed dlv commands: 0
+   HIT D_defTable
+       outputSet = false
+       output = "table"
+   HIT D_repoOutput
+       output = "table"
+   HIT D_pageSize
+       reg.RepositoryListPageSize = 0
+   HIT D_noVersions
+       component = "junk/thing"
+   HIT D_someSkipped
+       skipped = []string len: 1, cap: 1, [
+       len(entries) = 0
+   HIT D_repoTable
+       len(entries) = 0
+   45392 has exited with status 0

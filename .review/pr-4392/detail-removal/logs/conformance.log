@@ -1,0 +1,28 @@
+== conformance suite and CLI from head (aabb74ec48)
+        	Messages:   	Error: unknown flag: --detail
+--- FAIL: Test_Integration_OCMv1AccessDescriptors (0.19s)
+        	Messages:   	Error: unknown flag: --detail
+--- FAIL: Test_Integration_OCMv1LocalInputs (0.16s)
+        	Messages:   	Error: unknown flag: --detail
+--- FAIL: Test_Integration_OCMv1LocalOciBlobResource (0.08s)
+        	Messages:   	Error: unknown flag: --detail
+--- FAIL: Test_Integration_OCMv1CertificateSignature (0.30s)
+        	Messages:   	Error: unknown flag: --detail
+--- FAIL: Test_Integration_OCMv1SignedArchiveTransfer (0.28s)
+FAIL
+FAIL	command-line-arguments	1.203s
+FAIL
+== conformance suite and CLI from base (8273d13e78)
+--- PASS: Test_Integration_OCMv1AccessDescriptors (0.20s)
+--- PASS: Test_Integration_OCMv1LocalInputs (0.18s)
+--- PASS: Test_Integration_OCMv1LocalOciBlobResource (0.20s)
+--- PASS: Test_Integration_OCMv1CertificateSignature (0.30s)
+--- PASS: Test_Integration_OCMv1SignedArchiveTransfer (0.43s)
+ok  	command-line-arguments	1.520s
+== head CLI, helper with '--detail full' removed (one-line fix)
+--- PASS: Test_Integration_OCMv1AccessDescriptors (0.08s)
+--- PASS: Test_Integration_OCMv1LocalInputs (0.17s)
+--- PASS: Test_Integration_OCMv1LocalOciBlobResource (0.19s)
+--- PASS: Test_Integration_OCMv1CertificateSignature (0.28s)
+--- PASS: Test_Integration_OCMv1SignedArchiveTransfer (0.44s)
+ok  	command-line-arguments	1.356s

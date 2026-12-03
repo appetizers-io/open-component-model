@@ -1,0 +1,7 @@
+name: ocm.software/demo/a
+version: 2.0.0
+provider: {name: acme.org}
+resources:
+- name: note
+  type: plainText
+  input: {type: utf8/v1, text: "a2"}

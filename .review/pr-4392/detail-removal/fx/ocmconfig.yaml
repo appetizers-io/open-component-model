@@ -1,0 +1,8 @@
+type: generic.config.ocm.software/v1
+configurations:
+- type: http.config.ocm.software
+  hosts:
+    "127.0.0.1:5055":
+      plainHTTP: true
+    "127.0.0.1:5056":
+      plainHTTP: true
