@@ -1,0 +1,16 @@
+[base hop2] access=LocalBlob/v1
+    toOCI ref: oci://127.0.0.1:5077/m45059-base-v2b-src-hop2/component-descriptors/ocm.software/pr4474-v2@sha256:4636e483902fe9efc09aae132c477e44568117af16c4eb853b2481b9a8d8e613
+    registry manifest GET: 500 application/json; charset=utf-8
+    helm show chart: name: mychart version: 0.1.0 
+[base copy-oci] access=ociArtifact/v1
+    toOCI ref: oci://127.0.0.1:5077/m45059-base-v2b-src-copy-oci/mychart:0.1.0@sha256:d539233c82ac39bc257882596725b3d91fb308182f43340bce9175a7c80f305c
+    registry manifest GET: 404 text/plain; charset=utf-8
+    helm show chart: name: mychart version: 0.1.0 
+[head hop2] access=LocalBlob/v1
+    toOCI ref: oci://127.0.0.1:5077/m45685-head-v2b-src-hop2/component-descriptors/ocm.software/pr4474-v2@sha256:c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb
+    registry manifest GET: 500 application/json; charset=utf-8
+    helm show chart: Error: failed to perform "FetchReference" on source: GET "http://127.0.0.1:5077/v2/m45685-head-v2b-src-hop2/component-descriptors/ocm.software/pr4474-v2/manifests/sha256:c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb": response status code 500: unknown: unknown error: map[Offset:1] 
+[head copy-oci] access=LocalBlob/v1
+    toOCI ref: oci://127.0.0.1:5077/m45685-head-v2b-src-copy-oci/component-descriptors/ocm.software/pr4474-v2@sha256:c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb
+    registry manifest GET: 500 application/json; charset=utf-8
+    helm show chart: Error: failed to perform "FetchReference" on source: GET "http://127.0.0.1:5077/v2/m45685-head-v2b-src-copy-oci/component-descriptors/ocm.software/pr4474-v2/manifests/sha256:c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb": response status code 500: unknown: unknown error: map[Offset:1] 

@@ -1,0 +1,27 @@
+M0-unmutated-control
+   unit:        none failed
+   cli integ:   none failed
+   conformance: none failed
+M1 HTTP dispatch disabled (back to OCI conversion)
+   unit:        TestBuildGraphDefinition_HTTPHelmResourceAddSpec TestBuildGraphDefinition_HTTPHelmResourceDigestGuard TestBuildGraphDefinition_OCIUploader 
+   cli integ:   Test_Integration_Transfer_HelmChart_SignedCopyVerifies 
+   conformance: Test_Integration_OCMv1SignedHelmChartCopy 
+M2 non-genericBlobDigest guard disabled
+   unit:        TestBuildGraphDefinition_HTTPHelmResourceDigestGuard 
+   cli integ:   none failed
+   conformance: none failed
+M3 media type override back to application/gzip: BUILD FAILED (mutation invalid)
+M4 OCI uploader accepts HTTP charts again (explicit match): BUILD FAILED (mutation invalid)
+M5 default OCI uploader match selects every Helm chart again: BUILD FAILED (mutation invalid)
+M3 media type override back to application/gzip
+   unit:        TestBuildGraphDefinition_HTTPHelmResourceAddSpec 
+   cli integ:   Test_Integration_Transfer_HelmChart_SignedCopyVerifies 
+   conformance: Test_Integration_OCMv1SignedHelmChartCopy 
+M4 OCI uploader accepts HTTP charts again (explicit match)
+   unit:        TestBuildGraphDefinition_OCIUploader 
+   cli integ:   none failed
+   conformance: none failed
+M5 default OCI uploader match selects every Helm chart again
+   unit:        TestBuildGraphDefinition_HTTPHelmResourceAddSpec TestBuildGraphDefinition_OCIUploader 
+   cli integ:   none failed
+   conformance: none failed

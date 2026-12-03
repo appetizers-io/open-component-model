@@ -1,0 +1,48 @@
+HIT bpUploaderSelected
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x4b411d378540)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "genericBlobDigest/v1",
+    	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+    true
+HIT bpDispatch
+    "mychart"
+    "http://127.0.0.1:8899"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x4b411d378540)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "genericBlobDigest/v1",
+    	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+HIT bpHTTPDigestGuard
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x4b411d378540)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "genericBlobDigest/v1",
+    	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+HIT bpUploaderSelected
+    "chartinput"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x4b411d378570)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "ociArtifactDigest/v1",
+    	Value: "fad39e1ab001b6723a2ca1da8b32ed22fb4cced8dd0935f035e7f7556a683c7b",}
+    true
+HIT bpLocalBlobPath
+    "chartinput"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x4b411d378570)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "ociArtifactDigest/v1",
+    	Value: "fad39e1ab001b6723a2ca1da8b32ed22fb4cced8dd0935f035e7f7556a683c7b",}
+HIT bpStoreVerify
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/runtime.Digest")(0x4b411d59f770)
+    *ocm.software/open-component-model/bindings/go/descriptor/runtime.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "genericBlobDigest/v1",
+    	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+    "sha256:c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7...+7 more"
+    "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+EXIT $S/dlv/d1-v1-signed-http-copy.cmds:64: Process 49382 has exited with status 0

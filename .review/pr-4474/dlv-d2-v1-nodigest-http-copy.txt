@@ -1,0 +1,21 @@
+HIT bpUploaderSelected
+    "mychart"
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest nil
+    true
+HIT bpDispatch
+    "mychart"
+    "http://127.0.0.1:8899"
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest nil
+HIT bpHTTPDigestGuard
+    "mychart"
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest nil
+HIT bpStoreVerify
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/runtime.Digest")(0x142af84ad50)
+    *ocm.software/open-component-model/bindings/go/descriptor/runtime.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "genericBlobDigest/v1",
+    	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+    "sha256:c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7...+7 more"
+    "application/vnd.cncf.helm.chart.content.v1.tar+gzip"
+EXIT $S/dlv/d2-v1-nodigest-http-copy.cmds:46: Process 49410 has exited with status 0

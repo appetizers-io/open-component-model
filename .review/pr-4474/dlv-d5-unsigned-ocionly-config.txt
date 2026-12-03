@@ -1,0 +1,17 @@
+HIT bpUploaderSelected
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0xb89eedf6bd0)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "genericBlobDigest/v1",
+    	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+    false
+HIT bpUnmatched
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0xb89eedf6bd0)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "genericBlobDigest/v1",
+    	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+    false
+EXIT $S/dlv/d5-unsigned-ocionly-config.cmds:28: Process 49513 has exited with status 0

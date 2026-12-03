@@ -1,0 +1,24 @@
+HIT bpUploaderSelected
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x7303806888a0)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "ociArtifactDigest/v1",
+    	Value: "26173661bb5d83968c42e73755c5450d84122f6d854c15100d08c9f91e69ad75",}
+    true
+HIT bpDispatch
+    "mychart"
+    "oci://127.0.0.1:5077/charts"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x7303806888a0)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "ociArtifactDigest/v1",
+    	Value: "26173661bb5d83968c42e73755c5450d84122f6d854c15100d08c9f91e69ad75",}
+HIT bpProcessHelmOCI
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x7303806888a0)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "ociArtifactDigest/v1",
+    	Value: "26173661bb5d83968c42e73755c5450d84122f6d854c15100d08c9f91e69ad75",}
+EXIT $S/dlv/d4-v2-oci-chart-copy.cmds:37: Process 49481 has exited with status 0

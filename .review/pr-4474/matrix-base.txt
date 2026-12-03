@@ -1,0 +1,42 @@
+=== [base] source v1-src : mychart=helm{genericBlobDigest}(ext) chartinput=localBlob[oci-artset]{ociArtifactDigest} verify=OK
+  byref: verify=OK | mychart=helm{genericBlobDigest}(ext) chartinput=localBlob[oci-artset]{ociArtifactDigest}
+  copy-ctf: verify=FAIL(digest mismatch) | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) chartinput=localBlob[oci-artset]{ociArtifactDigest} | dl=other(3155644d,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  hop2(ctf->oci --copy-resources): verify=FAIL(digest mismatch) | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) chartinput=localBlob[oci-artset]{ociArtifactDigest} | dl=other(a931e192,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  copy-oci: verify=FAIL(digest mismatch) | mychart=ociArtifact/v1{ociArtifactDigest}(ext) chartinput=ociArtifact/v1{ociArtifactDigest}
+  cfg-oci: verify=FAIL(digest mismatch) | mychart=ociArtifact/v1{ociArtifactDigest}(ext) chartinput=ociArtifact/v1{ociArtifactDigest}
+=== [base] source v1-copy : mychart=localBlob[chart.tgz]{genericBlobDigest}(ext) chartinput=localBlob[oci-artset]{ociArtifactDigest} verify=OK
+  byref: verify=OK | mychart=localBlob[chart.tgz]{genericBlobDigest}(ext) chartinput=localBlob[oci-artset]{ociArtifactDigest}
+  copy-ctf: verify=OK | mychart=localBlob[chart.tgz]{genericBlobDigest}(ext) chartinput=localBlob[oci-artset]{ociArtifactDigest} | dl=tgz==orig helmT=ERR
+  hop2(ctf->oci --copy-resources): verify=OK | mychart=localBlob[chart.tgz]{genericBlobDigest}(ext) chartinput=localBlob[oci-artset]{ociArtifactDigest} | dl=tgz==orig helmT=ERR
+  copy-oci: verify=OK | mychart=localBlob[chart.tgz]{genericBlobDigest}(ext) chartinput=ociArtifact/v1{ociArtifactDigest}
+  cfg-oci: verify=OK | mychart=localBlob[chart.tgz]{genericBlobDigest}(ext) chartinput=ociArtifact/v1{ociArtifactDigest}
+=== [base] source v2b-src : mychart=helm/v1{genericBlobDigest}(ext) verify=OK
+  byref: verify=OK | mychart=helm/v1{genericBlobDigest}(ext)
+  copy-ctf: verify=FAIL(digest mismatch) | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(ee5fa5c5,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  hop2(ctf->oci --copy-resources): verify=FAIL(digest mismatch) | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(cd34bb33,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  copy-oci: verify=FAIL(digest mismatch) | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+  cfg-oci: verify=FAIL(digest mismatch) | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+=== [base] source v2b-oci : mychart=helm/v1{ociArtifactDigest}(ext) verify=OK
+  byref: verify=OK | mychart=helm/v1{ociArtifactDigest}(ext)
+  copy-ctf: verify=FAIL(digest mismatch) | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(2605adf3,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  hop2(ctf->oci --copy-resources): verify=FAIL(digest mismatch) | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(2605adf3,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  copy-oci: verify=FAIL(digest mismatch) | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+  cfg-oci: verify=FAIL(digest mismatch) | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+=== [base] source v2-unsigned : mychart=helm/v1{genericBlobDigest}(ext) verify=unsigned
+  byref: verify=unsigned | mychart=helm/v1{genericBlobDigest}(ext)
+  copy-ctf: verify=unsigned | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(3ae66021,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  hop2(ctf->oci --copy-resources): verify=unsigned | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(1bb19dfd,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  copy-oci: verify=unsigned | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+  cfg-oci: verify=unsigned | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+=== [base] source pp-copy-resigned : mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) verify=OK
+  byref: verify=OK | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext)
+  copy-ctf: verify=OK | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(86e081ed,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  hop2(ctf->oci --copy-resources): verify=OK | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(86e081ed,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  copy-oci: verify=OK | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+  cfg-oci: verify=OK | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+=== [base] source pp-ociart-resigned : mychart=ociArtifact/v1{ociArtifactDigest}(ext) verify=OK
+  byref: verify=OK | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+  copy-ctf: verify=OK | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(312bb2c9,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  hop2(ctf->oci --copy-resources): verify=OK | mychart=LocalBlob/v1[oci-manifest]{ociArtifactDigest}(ext) | dl=other(0ea0971e,gzip compressed data) helmT=ok(mychart-0.1.0.tgz mychart-0.1.0.tgz.prov )
+  copy-oci: verify=OK | mychart=ociArtifact/v1{ociArtifactDigest}(ext)
+  cfg-oci: verify=OK | mychart=ociArtifact/v1{ociArtifactDigest}(ext)

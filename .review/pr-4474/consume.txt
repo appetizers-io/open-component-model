@@ -1,0 +1,7 @@
+ls: $S/consume-base/out-default/*.tgz: No such file or directory
+[base] download default -> : cannot open `' (No such file o | helm FAIL: Error: non-absolute URLs should be in form of repo_name/path_to_chart, got: 
+[base] download disable -> out-disable: gzip compressed data, original | helm FAIL: Error: chart illegally contains content outside the base directory: "index.json"
+[base] download helmT -> mychart-0.1.0.tgz: gzip compressed data, extra fi | helm OK
+[head] download default -> out-default: POSIX tar archive | helm FAIL: Error: file '$S/consume-head/out-
+[head] download disable -> out-disable: gzip compressed data, extra fi | helm OK
+[head] download helmT -> ERROR: Error: transforming resource failed: failed to read OCI layout: failed to create OCI store: invalid OCI Image Layout: fa

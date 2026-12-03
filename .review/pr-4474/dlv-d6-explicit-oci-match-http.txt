@@ -1,0 +1,17 @@
+HIT bpUploaderSelected
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x5fe5b697f0e0)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "genericBlobDigest/v1",
+    	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+    true
+HIT bpOCIUploaderHTTP
+    "mychart"
+    "http://127.0.0.1:8899"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x5fe5b697f0e0)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "genericBlobDigest/v1",
+    	Value: "c68fb36429431f1bf40e539e52d93e49d41b7ab9a6eaceba43e103ca7043bfcb",}
+EXIT $S/dlv/d6-explicit-oci-match-http.cmds:28: Process 49597 has exited with status 1

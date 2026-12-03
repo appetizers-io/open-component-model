@@ -1,0 +1,16 @@
+HIT bpUploaderSelected
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x605664195500)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "ociArtifactDigest/v1",
+    	Value: "34f551e68d9ccf2e392e15f29cc3ce6aa58961ff533d1bd7bc207a86535caa0a",}
+    true
+HIT bpLocalBlobPath
+    "mychart"
+    ("*ocm.software/open-component-model/bindings/go/descriptor/v2.Digest")(0x605664195500)
+    *ocm.software/open-component-model/bindings/go/descriptor/v2.Digest {
+    	HashAlgorithm: "SHA-256",
+    	NormalisationAlgorithm: "ociArtifactDigest/v1",
+    	Value: "34f551e68d9ccf2e392e15f29cc3ce6aa58961ff533d1bd7bc207a86535caa0a",}
+EXIT $S/dlv/d3-preprcopy-resigned-copy.cmds:28: Process 49444 has exited with status 0
