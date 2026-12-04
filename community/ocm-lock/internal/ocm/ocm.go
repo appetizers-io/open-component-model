@@ -6,12 +6,14 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json/jsontext"
 	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
 	"os/exec"
 	"strings"
+	"sync"
 )
 
 // verifiedMessage is the log message "ocm verify cv" writes on success. Its
@@ -35,22 +37,97 @@ type CLI struct {
 	// the verifier it used, so that they reach the user even when ocm
 	// succeeds. Nil discards them.
 	Log io.Writer
+
+	// logMu serialises writes to Log from concurrent ocm calls.
+	logMu sync.Mutex
+}
+
+// Digest is a resource or reference digest.
+type Digest struct {
+	HashAlgorithm          string `json:"hashAlgorithm"`
+	NormalisationAlgorithm string `json:"normalisationAlgorithm"`
+	Value                  string `json:"value"`
+}
+
+// ComponentReference is a reference to another component version.
+type ComponentReference struct {
+	Name          string  `json:"name"`
+	ComponentName string  `json:"componentName"`
+	Version       string  `json:"version"`
+	Digest        *Digest `json:"digest"`
+}
+
+// Label is a component label.
+type Label struct {
+	Name    string         `json:"name"`
+	Value   jsontext.Value `json:"value"`
+	Signing bool           `json:"signing"`
 }
 
 // Descriptor holds the parts of a component descriptor this tool reads.
 type Descriptor struct {
 	Component struct {
-		Name      string `json:"name"`
-		Version   string `json:"version"`
+		Name      string  `json:"name"`
+		Version   string  `json:"version"`
+		Labels    []Label `json:"labels"`
 		Resources []struct {
-			Name   string `json:"name"`
-			Digest *struct {
-				HashAlgorithm          string `json:"hashAlgorithm"`
-				NormalisationAlgorithm string `json:"normalisationAlgorithm"`
-				Value                  string `json:"value"`
-			} `json:"digest"`
+			Name   string  `json:"name"`
+			Digest *Digest `json:"digest"`
 		} `json:"resources"`
+		References []ComponentReference `json:"componentReferences"`
 	} `json:"component"`
+}
+
+// SignedLabel decodes the value of the named label into v. Only labels with
+// signing set count: any other label can be changed without breaking a
+// signature.
+func (d *Descriptor) SignedLabel(name string, v any) error {
+	for _, label := range d.Component.Labels {
+		if label.Name != name {
+			continue
+		}
+		if !label.Signing {
+			return fmt.Errorf("label %s of %s:%s is not covered by the signature", name, d.Component.Name, d.Component.Version)
+		}
+		if err := json.Unmarshal(label.Value, v); err != nil {
+			return fmt.Errorf("decoding label %s: %w", name, err)
+		}
+		return nil
+	}
+	return fmt.Errorf("%s:%s has no label %s", d.Component.Name, d.Component.Version, name)
+}
+
+// PinnedReference returns the reference of the component version that ref
+// points to in repository, pinned to the digest ref records. ocm reads such a
+// reference only if the component version still has that digest.
+func PinnedReference(repository string, ref ComponentReference) (string, error) {
+	if ref.Digest == nil || ref.Digest.Value == "" {
+		return "", fmt.Errorf("reference %s to %s:%s has no digest", ref.Name, ref.ComponentName, ref.Version)
+	}
+	normalisation := strings.ReplaceAll(ref.Digest.NormalisationAlgorithm, "/", ".")
+	hash := strings.ToLower(strings.ReplaceAll(ref.Digest.HashAlgorithm, "-", ""))
+	return fmt.Sprintf("%s@%s+%s:%s", Reference(repository, ref.ComponentName, ref.Version), normalisation, hash, ref.Digest.Value), nil
+}
+
+// VerifiedDescriptors verifies each reference with the named signature and
+// returns their descriptors and errors in the same order, running up to limit
+// ocm calls at once.
+func (c *CLI) VerifiedDescriptors(ctx context.Context, references []string, signature string, limit int) ([]*Descriptor, []error) {
+	descriptors := make([]*Descriptor, len(references))
+	errs := make([]error, len(references))
+	slots := make(chan struct{}, limit)
+	var wg sync.WaitGroup
+	for i, reference := range references {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			slots <- struct{}{}
+			defer func() { <-slots }()
+			descriptors[i], errs[i] = c.VerifiedDescriptor(ctx, reference, signature)
+		}()
+	}
+	wg.Wait()
+	return descriptors, errs
 }
 
 // Reference returns the ocm reference of a component version in a repository.
@@ -171,6 +248,8 @@ func (c *CLI) forward(logs []byte) {
 	if c.Log == nil {
 		return
 	}
+	c.logMu.Lock()
+	defer c.logMu.Unlock()
 	_ = parseLogs(logs, func(record logRecord) {
 		show := record.Level == "WARN" || record.Level == "ERROR" ||
 			strings.Contains(record.Msg, "verifier")

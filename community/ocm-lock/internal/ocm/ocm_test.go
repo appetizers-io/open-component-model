@@ -94,3 +94,30 @@ func TestVerifiedDescriptor(t *testing.T) {
 		})
 	}
 }
+
+func TestPinnedReference(t *testing.T) {
+	r := require.New(t)
+	got, err := ocm.PinnedReference("./catalog", ocm.ComponentReference{
+		Name: "left-pad", ComponentName: "acme.org/npm/left-pad", Version: "1.3.0",
+		Digest: &ocm.Digest{HashAlgorithm: "SHA-256", NormalisationAlgorithm: "jsonNormalisation/v4alpha3", Value: "3e1e"},
+	})
+	r.NoError(err)
+	r.Equal("./catalog//acme.org/npm/left-pad:1.3.0@jsonNormalisation.v4alpha3+sha256:3e1e", got)
+
+	_, err = ocm.PinnedReference("./catalog", ocm.ComponentReference{Name: "left-pad", ComponentName: "acme.org/npm/left-pad", Version: "1.3.0"})
+	r.ErrorContains(err, "has no digest")
+}
+
+func TestSignedLabel(t *testing.T) {
+	r := require.New(t)
+	desc := &ocm.Descriptor{}
+	desc.Component.Labels = []ocm.Label{
+		{Name: "signed", Value: []byte(`"yes"`), Signing: true},
+		{Name: "unsigned", Value: []byte(`"no"`)},
+	}
+	var value string
+	r.NoError(desc.SignedLabel("signed", &value))
+	r.Equal("yes", value)
+	r.ErrorContains(desc.SignedLabel("unsigned", &value), "not covered by the signature")
+	r.ErrorContains(desc.SignedLabel("missing", &value), "has no label")
+}

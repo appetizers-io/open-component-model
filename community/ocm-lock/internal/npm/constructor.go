@@ -4,6 +4,7 @@ import (
 	"encoding/json/v2"
 	"fmt"
 	"strings"
+	"time"
 )
 
 const (
@@ -29,10 +30,25 @@ type constructor struct {
 }
 
 type component struct {
-	Name      string     `json:"name"`
-	Version   string     `json:"version"`
-	Provider  provider   `json:"provider"`
-	Resources []resource `json:"resources"`
+	Name       string      `json:"name"`
+	Version    string      `json:"version"`
+	Provider   provider    `json:"provider"`
+	Labels     []label     `json:"labels,omitempty"`
+	Resources  []resource  `json:"resources"`
+	References []reference `json:"componentReferences,omitempty"`
+}
+
+type label struct {
+	Name    string `json:"name"`
+	Value   any    `json:"value"`
+	Signing bool   `json:"signing"`
+}
+
+type reference struct {
+	Name          string            `json:"name"`
+	Version       string            `json:"version"`
+	ExtraIdentity map[string]string `json:"extraIdentity"`
+	ComponentName string            `json:"componentName"`
 }
 
 type provider struct {
@@ -75,31 +91,127 @@ type ComponentMeta struct {
 // The output is JSON, which every YAML parser reads, so it can be saved as
 // component-constructor.yaml.
 func Constructor(meta ComponentMeta, packages []Package) ([]byte, error) {
-	if meta.Name == "" || meta.Version == "" || meta.Provider == "" {
-		return nil, fmt.Errorf("component name, version and provider are required")
+	if err := meta.validate(); err != nil {
+		return nil, err
 	}
 	resources := make([]resource, 0, len(packages))
 	for _, pkg := range packages {
-		resources = append(resources, resource{
-			Name:          ResourceName(pkg.Name),
-			Version:       pkg.Version,
-			ExtraIdentity: map[string]string{IdentityAttributePackage: pkg.Name},
-			Type:          ResourceType,
-			Relation:      "external",
-			Digest: digest{
-				HashAlgorithm:          HashAlgorithmSHA512,
-				NormalisationAlgorithm: NormalisationGenericBlob,
-				Value:                  pkg.SHA512,
-			},
-			Access: wgetAccess{Type: "Wget/v1", URL: pkg.Resolved},
-		})
+		resources = append(resources, packageResource(pkg))
 	}
-	data, err := json.Marshal(constructor{Components: []component{{
+	return encode(component{
 		Name:      meta.Name,
 		Version:   meta.Version,
 		Provider:  provider{Name: meta.Provider},
 		Resources: resources,
-	}}}, json.Deterministic(true))
+	})
+}
+
+// CatalogConstructor renders one component version per package, named by
+// componentName and versioned like the package, with the tarball as its only
+// resource. The catalog approvers sign each of them once; projects reference
+// them instead of carrying the tarballs themselves.
+func CatalogConstructor(packages []Package, componentName func(string) string, providerName string) ([]byte, error) {
+	components := make([]component, 0, len(packages))
+	for _, pkg := range packages {
+		components = append(components, component{
+			Name:      componentName(pkg.Name),
+			Version:   pkg.Version,
+			Provider:  provider{Name: providerName},
+			Resources: []resource{packageResource(pkg)},
+		})
+	}
+	return encode(components...)
+}
+
+// ProjectConstructor renders a project's approval in catalog mode: no
+// resources, only references to the catalog component version of each
+// package. ocm records the digest of every referenced component version, so
+// the project signature pins exactly the catalog packages it was given.
+func ProjectConstructor(meta ComponentMeta, packages []Package, componentName func(string) string) ([]byte, error) {
+	if err := meta.validate(); err != nil {
+		return nil, err
+	}
+	references := make([]reference, 0, len(packages))
+	for _, pkg := range packages {
+		references = append(references, reference{
+			Name:          ResourceName(pkg.Name),
+			Version:       pkg.Version,
+			ExtraIdentity: map[string]string{IdentityAttributePackage: pkg.Name},
+			ComponentName: componentName(pkg.Name),
+		})
+	}
+	return encode(component{
+		Name:       meta.Name,
+		Version:    meta.Version,
+		Provider:   provider{Name: meta.Provider},
+		Resources:  []resource{},
+		References: references,
+	})
+}
+
+// Revocation is one revoked package version.
+type Revocation struct {
+	Package string `json:"package"`
+	Version string `json:"version"`
+	SHA512  string `json:"sha512"`
+	Reason  string `json:"reason"`
+}
+
+const (
+	// LabelRevoked holds the revoked packages of a revocation list.
+	LabelRevoked = "ocm-lock.ocm.software/revoked"
+	// LabelIssued holds when a revocation list was issued (RFC 3339).
+	LabelIssued = "ocm-lock.ocm.software/issued"
+)
+
+// RevocationConstructor renders a revocation list: a component version
+// without resources whose signed labels carry the revoked packages and the
+// time it was issued. Every change, and every refresh, is a new version, so
+// nothing that was published is ever modified.
+func RevocationConstructor(meta ComponentMeta, revoked []Revocation, issued time.Time) ([]byte, error) {
+	if err := meta.validate(); err != nil {
+		return nil, err
+	}
+	if revoked == nil {
+		revoked = []Revocation{}
+	}
+	return encode(component{
+		Name:     meta.Name,
+		Version:  meta.Version,
+		Provider: provider{Name: meta.Provider},
+		Labels: []label{
+			{Name: LabelRevoked, Value: revoked, Signing: true},
+			{Name: LabelIssued, Value: issued.UTC().Format(time.RFC3339), Signing: true},
+		},
+		Resources: []resource{},
+	})
+}
+
+func (m ComponentMeta) validate() error {
+	if m.Name == "" || m.Version == "" || m.Provider == "" {
+		return fmt.Errorf("component name, version and provider are required")
+	}
+	return nil
+}
+
+func packageResource(pkg Package) resource {
+	return resource{
+		Name:          ResourceName(pkg.Name),
+		Version:       pkg.Version,
+		ExtraIdentity: map[string]string{IdentityAttributePackage: pkg.Name},
+		Type:          ResourceType,
+		Relation:      "external",
+		Digest: digest{
+			HashAlgorithm:          HashAlgorithmSHA512,
+			NormalisationAlgorithm: NormalisationGenericBlob,
+			Value:                  pkg.SHA512,
+		},
+		Access: wgetAccess{Type: "Wget/v1", URL: pkg.Resolved},
+	}
+}
+
+func encode(components ...component) ([]byte, error) {
+	data, err := json.Marshal(constructor{Components: components}, json.Deterministic(true))
 	if err != nil {
 		return nil, fmt.Errorf("encoding constructor: %w", err)
 	}

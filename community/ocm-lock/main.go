@@ -17,6 +17,15 @@
 //
 //	ocm-lock check
 //
+// For an organisation with its own registry, a "catalog" in the
+// configuration splits approval in two: the catalog approvers (security)
+// approve each package once with "ocm-lock catalog approve", and a project's
+// approval only references catalog packages by digest. "ocm-lock catalog
+// revoke" revokes a package for every project at once through a signed
+// revocation list, which only ever gets new versions and must be re-issued
+// within maxAge ("ocm-lock catalog refresh"), so nothing published is ever
+// modified.
+//
 // Every approval is an OCM component version in the registry. Each package
 // the lockfile installs is a resource whose digest is the SHA-512 integrity
 // npm checks on install, and the approval signature covers those digests.
@@ -45,6 +54,11 @@ import (
 const usage = `Usage:
   ocm-lock check   [--config-file .ocm-lock.json] [--ocm ocm]
   ocm-lock approve [--config-file .ocm-lock.json] [--ocm ocm] [--private-key key.pem] [--version v]
+
+With a catalog in the configuration (for the catalog approvers):
+  ocm-lock catalog approve [flags]                      add the lockfile's new packages to the catalog
+  ocm-lock catalog revoke  [flags] --reason r <name@version>
+  ocm-lock catalog refresh [flags]                      re-issue the revocation list before maxAge runs out
 `
 
 // errUsage marks errors that are answered with the usage text.
@@ -73,6 +87,8 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 		return runCheck(ctx, args[1:], stdout, stderr)
 	case "approve":
 		return runApprove(ctx, args[1:], stdout, stderr)
+	case "catalog":
+		return runCatalog(ctx, args[1:], stdout, stderr)
 	default:
 		return fmt.Errorf("%w: unknown command %q", errUsage, args[0])
 	}
@@ -156,17 +172,36 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer) erro
 		return err
 	}
 	defer s.cleanup()
+	if s.cfg.Catalog != nil {
+		return s.checkCatalog(ctx, stdout)
+	}
+	return s.checkFlat(ctx, stdout)
+}
 
+// latestApproval verifies the newest approval of the project.
+func (s *session) latestApproval(ctx context.Context) (string, *ocm.Descriptor, error) {
 	version, err := s.cli.LatestVersion(ctx, s.cfg.Registry, s.component)
 	if err != nil {
-		return fmt.Errorf("%w (run \"ocm-lock approve\" to create the first approval)", err)
+		return "", nil, fmt.Errorf("%w (run \"ocm-lock approve\" to create the first approval)", err)
 	}
 	desc, err := s.cli.VerifiedDescriptor(ctx, ocm.Reference(s.cfg.Registry, s.component, version), config.SignatureName)
 	if err != nil {
+		return "", nil, err
+	}
+	return version, desc, nil
+}
+
+func (s *session) checkFlat(ctx context.Context, stdout io.Writer) error {
+	version, desc, err := s.latestApproval(ctx)
+	if err != nil {
 		return err
 	}
+	return s.report(stdout, version, npm.Unapproved(s.packages, desc.SHA512Digests()))
+}
 
-	missing := npm.Unapproved(s.packages, desc.SHA512Digests())
+// report fails with the packages that are missing from an approval, or
+// confirms that all are approved.
+func (s *session) report(stdout io.Writer, version string, missing []npm.Package) error {
 	if len(missing) > 0 {
 		var list strings.Builder
 		for _, pkg := range missing {
@@ -198,32 +233,24 @@ func runApprove(ctx context.Context, args []string, stdout, stderr io.Writer) er
 		*version = timeVersion(time.Now())
 	}
 
-	s, err := newSession(common, &config.Signing{PrivateKey: *privateKey}, stderr)
+	s, err := newSession(common, &config.Signing{Role: config.RoleProject, PrivateKey: *privateKey}, stderr)
 	if err != nil {
 		return err
 	}
 	defer s.cleanup()
 
-	data, err := npm.Constructor(npm.ComponentMeta{Name: s.component, Version: *version, Provider: "ocm-lock"}, s.packages)
+	var data []byte
+	if s.cfg.Catalog != nil {
+		data, err = s.projectConstructor(ctx, *version)
+	} else {
+		data, err = npm.Constructor(npm.ComponentMeta{Name: s.component, Version: *version, Provider: "ocm-lock"}, s.packages)
+	}
 	if err != nil {
 		return err
 	}
-	dir, err := os.MkdirTemp("", "ocm-lock-constructor-")
-	if err != nil {
-		return fmt.Errorf("creating temporary directory: %w", err)
-	}
-	defer func() {
-		if err := os.RemoveAll(dir); err != nil {
-			_, _ = fmt.Fprintln(stderr, "warning: removing", dir, "failed:", err)
-		}
-	}()
-	constructorPath := filepath.Join(dir, "component-constructor.yaml")
-	if err := os.WriteFile(constructorPath, data, 0o600); err != nil {
-		return fmt.Errorf("writing constructor: %w", err)
-	}
-
-	// ocm downloads every tarball here and fails unless it matches the lockfile's integrity.
-	if err := s.cli.Add(ctx, s.cfg.Registry, constructorPath); err != nil {
+	// ocm downloads every tarball, or resolves every catalog reference, here
+	// and fails unless it matches the lockfile.
+	if err := s.add(ctx, s.cfg.Registry, data); err != nil {
 		return err
 	}
 	reference := ocm.Reference(s.cfg.Registry, s.component, *version)
@@ -231,15 +258,38 @@ func runApprove(ctx context.Context, args []string, stdout, stderr io.Writer) er
 		return err
 	}
 	// Signing does not know who the approvers are, so a wrong key or OIDC
-	// identity would still produce a signature; verify like check does so
-	// that mistake surfaces here instead of in every later check.
-	if _, err := s.cli.VerifiedDescriptor(ctx, reference, config.SignatureName); err != nil {
-		return fmt.Errorf("%s was signed, but the signature is not from the configured approvers, so check rejects it: %w", reference, err)
+	// identity would still produce a signature; check right away so that
+	// mistake surfaces here instead of in every later check.
+	verify := s.checkFlat
+	if s.cfg.Catalog != nil {
+		verify = s.checkCatalog
+	}
+	if err := verify(ctx, io.Discard); err != nil {
+		return fmt.Errorf("%s was created, but check rejects it: %w", reference, err)
 	}
 	if _, err := fmt.Fprintf(stdout, "approved %d packages in %s as %s\n", len(s.packages), s.cfg.Lockfile, reference); err != nil {
 		return fmt.Errorf("writing result: %w", err)
 	}
 	return nil
+}
+
+// add writes a constructor to a temporary file and adds its component
+// versions to repository.
+func (s *session) add(ctx context.Context, repository string, constructor []byte) error {
+	dir, err := os.MkdirTemp("", "ocm-lock-constructor-")
+	if err != nil {
+		return fmt.Errorf("creating temporary directory: %w", err)
+	}
+	defer func() {
+		if err := os.RemoveAll(dir); err != nil {
+			_, _ = fmt.Fprintln(s.cli.Log, "warning: removing", dir, "failed:", err)
+		}
+	}()
+	path := filepath.Join(dir, "component-constructor.yaml")
+	if err := os.WriteFile(path, constructor, 0o600); err != nil {
+		return fmt.Errorf("writing constructor: %w", err)
+	}
+	return s.cli.Add(ctx, repository, path)
 }
 
 // timeVersion derives an approval version from t: the UTC date and the second

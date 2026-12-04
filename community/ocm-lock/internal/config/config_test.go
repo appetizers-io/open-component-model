@@ -48,7 +48,7 @@ func TestComponentName(t *testing.T) {
 	r.NoError(err)
 	name, err := cfg.ComponentName()
 	r.NoError(err)
-	r.Equal("ghcr.io/acme/approved/acme/web-app", name)
+	r.Equal("ghcr.io/acme/approved/acme/web.app", name)
 
 	cfg, err = config.Load(write(t, dir, config.FileName, `{"registry": "./approved", "approvers": {"publicKey": "pub.pem"}}`))
 	r.NoError(err)
@@ -132,6 +132,97 @@ func TestOCMConfig(t *testing.T) {
 				r.ErrorContains(err, tt.wantErr)
 				return
 			}
+			r.NoError(err)
+			r.JSONEq(tt.want, string(got))
+		})
+	}
+}
+
+func TestLoad_RejectsCatalog(t *testing.T) {
+	tests := []struct {
+		name    string
+		catalog string
+		wantErr string
+	}{
+		{name: "no prefix", catalog: `{"registry": "./catalog", "approvers": {"publicKey": "sec.pem"}}`, wantErr: `catalog needs "registry" and "prefix"`},
+		{name: "no approver", catalog: `{"registry": "./catalog", "prefix": "acme.org/npm"}`, wantErr: "catalog.approvers"},
+		{name: "bad max age", catalog: `{"registry": "./catalog", "prefix": "acme.org/npm", "approvers": {"publicKey": "sec.pem"}, "maxAge": "1 day"}`, wantErr: "positive duration"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := require.New(t)
+			_, err := config.Load(write(t, t.TempDir(), config.FileName,
+				`{"registry": "ghcr.io/acme/approved", "approvers": {"publicKey": "pub.pem"}, "catalog": `+tt.catalog+`}`))
+			r.ErrorContains(err, tt.wantErr)
+		})
+	}
+}
+
+func TestCatalogNames(t *testing.T) {
+	r := require.New(t)
+	cfg, err := config.Load(write(t, t.TempDir(), config.FileName, `{"registry": "./approvals", "approvers": {"publicKey": "pub.pem"},
+		"catalog": {"registry": "ghcr.io/acme/catalog", "prefix": "acme.org/npm", "approvers": {"publicKey": "sec.pem"}}}`))
+	r.NoError(err)
+	r.Equal("acme.org/npm/babel/core", cfg.Catalog.PackageComponent("@babel/core"))
+	r.Equal("acme.org/npm/lodash.merge", cfg.Catalog.PackageComponent("lodash.merge"))
+	r.Equal("acme.org/npm-revocations", cfg.Catalog.RevocationsComponent())
+	r.Equal(config.DefaultMaxAge, cfg.Catalog.MaxAgeDuration())
+}
+
+func TestOCMConfig_Catalog(t *testing.T) {
+	dir := t.TempDir()
+	tests := []struct {
+		name     string
+		registry string
+		signing  *config.Signing
+		want     string
+	}{
+		{
+			name:     "verifies both roles and resolves an OCI catalog",
+			registry: "ghcr.io/acme/catalog",
+			want: `{"type": "generic.config.ocm.software/v1", "configurations": [
+				{"type": "signing.config.ocm.software/v1alpha1", "signature": "ocm-lock", "verifier": {"type": "RSASigningConfiguration/v1alpha1"}},
+				{"type": "signing.config.ocm.software/v1alpha1", "signature": "ocm-lock-catalog", "verifier": {
+					"type": "SigstoreVerificationConfiguration/v1alpha1",
+					"certificateOIDCIssuer": "https://token.actions.githubusercontent.com",
+					"certificateIdentity": "https://github.com/acme/security/.github/workflows/catalog.yml@refs/heads/main"}},
+				{"type": "resolvers.config.ocm.software/v1alpha1", "resolvers": [{
+					"repository": {"type": "OCIRepository/v1", "baseUrl": "ghcr.io", "subPath": "acme/catalog"},
+					"componentNamePattern": "acme.org/npm/*"}]},
+				{"type": "credentials.config.ocm.software",
+					"repositories": [{"repository": {"type": "DockerConfig/v1", "dockerConfigFile": "~/.docker/config.json"}}],
+					"consumers": [{"identity": {"type": "RSA/v1alpha1", "algorithm": "RSASSA-PSS", "signature": "ocm-lock"},
+						"credentials": [{"type": "RSACredentials/v1", "publicKeyPEMFile": "` + filepath.Join(dir, "pub.pem") + `"}]}]}]}`,
+		},
+		{
+			name:     "the catalog role signs keyless and a CTF catalog resolves from its path",
+			registry: "./catalog",
+			signing:  &config.Signing{Role: config.RoleCatalog},
+			want: `{"type": "generic.config.ocm.software/v1", "configurations": [
+				{"type": "signing.config.ocm.software/v1alpha1", "signature": "ocm-lock", "verifier": {"type": "RSASigningConfiguration/v1alpha1"}},
+				{"type": "signing.config.ocm.software/v1alpha1", "signature": "ocm-lock-catalog",
+					"signer": {"type": "SigstoreSigningConfiguration/v1alpha1"},
+					"verifier": {
+						"type": "SigstoreVerificationConfiguration/v1alpha1",
+						"certificateOIDCIssuer": "https://token.actions.githubusercontent.com",
+						"certificateIdentity": "https://github.com/acme/security/.github/workflows/catalog.yml@refs/heads/main"}},
+				{"type": "resolvers.config.ocm.software/v1alpha1", "resolvers": [{
+					"repository": {"type": "CommonTransportFormat/v1", "filePath": "` + filepath.Join(dir, "catalog") + `"},
+					"componentNamePattern": "acme.org/npm/*"}]},
+				{"type": "credentials.config.ocm.software",
+					"repositories": [{"repository": {"type": "DockerConfig/v1", "dockerConfigFile": "~/.docker/config.json"}}],
+					"consumers": [{"identity": {"type": "RSA/v1alpha1", "algorithm": "RSASSA-PSS", "signature": "ocm-lock"},
+						"credentials": [{"type": "RSACredentials/v1", "publicKeyPEMFile": "` + filepath.Join(dir, "pub.pem") + `"}]}]}]}`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := require.New(t)
+			cfg, err := config.Load(write(t, dir, config.FileName, `{"registry": "./approvals", "approvers": {"publicKey": "pub.pem"},
+				"catalog": {"registry": "`+tt.registry+`", "prefix": "acme.org/npm",
+					"approvers": {"githubWorkflow": "acme/security/.github/workflows/catalog.yml"}}}`))
+			r.NoError(err)
+			got, err := cfg.OCMConfig(tt.signing)
 			r.NoError(err)
 			r.JSONEq(tt.want, string(got))
 		})
