@@ -33,7 +33,8 @@ Handles OCI artifacts stored in OCI-compliant registries.
 ### Credential Resolution
 
 The credential consumer identity is derived from the `imageReference` field in the access specification. The registry
-hostname is extracted from the image reference to construct an identity of type `OCIRegistry`.
+hostname and the repository path are extracted from the image reference to construct an identity of type
+`OCIRegistry`. A scheme or port in the reference is carried over. Tag and digest are left out.
 
 **Example:** For a resource with access `imageReference: ghcr.io/acme/myapp:1.0.0`, the resolved identity is:
 
@@ -41,9 +42,11 @@ hostname is extracted from the image reference to construct an identity of type 
 |------------|---------------|
 | `type`     | `OCIRegistry` |
 | `hostname` | `ghcr.io`     |
-| `scheme`   | `https`       |
+| `path`     | `acme/myapp`  |
 
-This identity is then matched against configured consumers in the credential system.
+This identity is then matched against configured consumers in the credential system. A consumer entry with a `path`
+pattern such as `acme/**` applies to the resource, and an entry without `path` matches every repository on the
+registry.
 See [Credential Consumer Identities: OCIRegistry]({{< relref "credential-consumer-identities.md" >}}#ociregistry) for
 matching rules.
 

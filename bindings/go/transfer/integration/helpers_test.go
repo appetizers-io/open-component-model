@@ -20,6 +20,8 @@ import (
 	"ocm.software/open-component-model/bindings/go/blob/filesystem"
 	"ocm.software/open-component-model/bindings/go/blob/inmemory"
 	"ocm.software/open-component-model/bindings/go/credentials"
+	credentialruntime "ocm.software/open-component-model/bindings/go/credentials/spec/config/runtime"
+	credconfigv1 "ocm.software/open-component-model/bindings/go/credentials/spec/config/v1"
 	"ocm.software/open-component-model/bindings/go/ctf"
 	descriptor "ocm.software/open-component-model/bindings/go/descriptor/runtime"
 	descriptorv2 "ocm.software/open-component-model/bindings/go/descriptor/v2"
@@ -95,10 +97,11 @@ type registryCreds struct {
 	password string
 }
 
-// newCredResolver creates a credentials.StaticCredentialsResolver for one or more OCI registries.
-func newCredResolver(t *testing.T, registries ...registryCreds) *credentials.StaticCredentialsResolver {
+// newCredResolver creates a credential graph with one consumer per OCI registry. The consumers
+// carry no path, so they match every repository on their registry.
+func newCredResolver(t *testing.T, registries ...registryCreds) credentials.Resolver {
 	t.Helper()
-	credMap := make(map[string]map[string]string)
+	consumers := make([]credentialruntime.Consumer, 0, len(registries))
 	for _, reg := range registries {
 		repo := &ocirepospec.Repository{
 			Type:    runtime.Type{Name: ocirepospec.Type, Version: "v1"},
@@ -106,12 +109,20 @@ func newCredResolver(t *testing.T, registries ...registryCreds) *credentials.Sta
 		}
 		identity, err := credidentity.IdentityFromOCIRepository(repo)
 		require.NoError(t, err)
-		credMap[identity.String()] = map[string]string{
-			"username": reg.username,
-			"password": reg.password,
-		}
+		consumers = append(consumers, credentialruntime.Consumer{
+			Identities: []runtime.Identity{identity},
+			Credentials: []runtime.Typed{&credconfigv1.DirectCredentials{
+				Type: runtime.NewVersionedType(credconfigv1.CredentialsType, credconfigv1.Version),
+				Properties: map[string]string{
+					"username": reg.username,
+					"password": reg.password,
+				},
+			}},
+		})
 	}
-	return credentials.NewStaticCredentialsResolver(credMap)
+	graph, err := credentials.ToGraph(t.Context(), &credentialruntime.Config{Consumers: consumers}, credentials.Options{})
+	require.NoError(t, err)
+	return graph
 }
 
 // createCTFRepository creates a CTF-backed OCI repository at the given path.

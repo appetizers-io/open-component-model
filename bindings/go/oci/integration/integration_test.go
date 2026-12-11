@@ -44,6 +44,7 @@ import (
 	"ocm.software/open-component-model/bindings/go/blob/inmemory"
 	filesystemv1alpha1 "ocm.software/open-component-model/bindings/go/configuration/filesystem/v1alpha1/spec"
 	"ocm.software/open-component-model/bindings/go/credentials"
+	credentialruntime "ocm.software/open-component-model/bindings/go/credentials/spec/config/runtime"
 	credconfigv1 "ocm.software/open-component-model/bindings/go/credentials/spec/config/v1"
 	"ocm.software/open-component-model/bindings/go/ctf"
 	descriptor "ocm.software/open-component-model/bindings/go/descriptor/runtime"
@@ -1099,20 +1100,21 @@ func transformGetOCIArtifact(t *testing.T, repo repository.ResourceRepository, u
 	targetAccess.(*v1.OCIImage).ImageReference = fmt.Sprintf("http://%s", to)
 	resource.Access = targetAccess
 
-	credsMap := map[string]map[string]string{
-		toIdentity.String(): {
+	creds := &credconfigv1.DirectCredentials{
+		Type: ocmruntime.NewVersionedType(credconfigv1.DirectCredentialsType, credconfigv1.Version),
+		Properties: map[string]string{
 			"username": username,
 			"password": password,
 		},
 	}
-	credsResolver := credentials.NewStaticCredentialsResolver(credsMap)
-	creds := credsMap[toIdentity.String()]
-	r.NotNil(creds)
+	// The consumer carries no path, so it matches every repository on the registry.
+	credsResolver, err := credentials.ToGraph(ctx, &credentialruntime.Config{Consumers: []credentialruntime.Consumer{{
+		Identities:  []ocmruntime.Identity{toIdentity},
+		Credentials: []ocmruntime.Typed{creds},
+	}}}, credentials.Options{})
+	r.NoError(err)
 
-	newRes, err := repo.UploadResource(ctx, &resource, blob, &credconfigv1.DirectCredentials{
-		Type:       ocmruntime.NewVersionedType(credconfigv1.DirectCredentialsType, credconfigv1.Version),
-		Properties: creds,
-	})
+	newRes, err := repo.UploadResource(ctx, &resource, blob, creds)
 	r.NoError(err)
 	resource = *newRes
 
@@ -1198,13 +1200,18 @@ func transformAddOCIArtifact(t *testing.T, repo repository.ResourceRepository, u
 	v2Resource, err := descriptor.ConvertToV2Resource(ocmruntime.NewScheme(ocmruntime.WithAllowUnknown()), &resource)
 	r.NoError(err)
 
-	credsMap := map[string]map[string]string{
-		toIdentity.String(): {
-			"username": username,
-			"password": password,
-		},
-	}
-	credsResolver := credentials.NewStaticCredentialsResolver(credsMap)
+	// The consumer carries no path, so it matches every repository on the registry.
+	credsResolver, err := credentials.ToGraph(ctx, &credentialruntime.Config{Consumers: []credentialruntime.Consumer{{
+		Identities: []ocmruntime.Identity{toIdentity},
+		Credentials: []ocmruntime.Typed{&credconfigv1.DirectCredentials{
+			Type: ocmruntime.NewVersionedType(credconfigv1.DirectCredentialsType, credconfigv1.Version),
+			Properties: map[string]string{
+				"username": username,
+				"password": password,
+			},
+		}},
+	}}}, credentials.Options{})
+	r.NoError(err)
 
 	combinedScheme := ocmruntime.NewScheme()
 	v2.MustAddToScheme(combinedScheme)
